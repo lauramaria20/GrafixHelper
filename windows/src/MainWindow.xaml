@@ -44,6 +44,11 @@
               <TextBlock Text="Zone disponibile" Style="{StaticResource Section}"/>
               <ListBox x:Name="DestinationRoutes" SelectionChanged="DestinationRouteChanged" MaxHeight="270"
                        AutomationProperties.Name="Zonă Grafix" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
+                  </Style>
+                </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                   <DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Padding="5"/></DataTemplate>
                 </ListBox.ItemTemplate>
