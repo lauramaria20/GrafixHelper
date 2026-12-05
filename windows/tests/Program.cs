@@ -266,6 +266,49 @@ Check(File.ReadAllText(Path.Combine(boundPrepared, "Verificare.html")).Contains(
 bound.TargetDatabase = anotherFile;
 Check(!Workspace.IsCurrent(bound), "changing the database invalidates a prepared revision");
 
+var shared = new Workspace(Path.Combine(folder, "shared-intake"));
+var payment = Routes.Find(Routes.Payment);
+var receiptSession = shared.BeginIntake(receiptRoute, target);
+var paymentSession = shared.BeginIntake(payment, target);
+var separateBookSession = shared.BeginIntake(receiptRoute, anotherFile);
+var receiptItems = shared.Add("Facturi.zip", ambiguous.ToArray(), receiptRoute, target, receiptSession);
+var paymentItems = shared.Add("Facturi.zip", ambiguous.ToArray(), payment, target, paymentSession);
+var separateBookItems = shared.Add("Facturi.zip", ambiguous.ToArray(), receiptRoute, anotherFile, separateBookSession);
+Check(receiptItems.Count == 2 && paymentItems.Count == 2 && separateBookItems.Count == 2 &&
+    shared.Documents.Select(shared.Original).Distinct().Count() == 1,
+    "different routes and company files can use one unchanged source");
+Check(Rejects(() => shared.Add("Copie.zip", ambiguous.ToArray(), receiptRoute,
+    target with { Company = "Updated label" })) && shared.Documents.Count == 6,
+    "same upload is rejected for the same route and database");
+Check(!InvoiceReader.Validate(receiptItems[0], shared.Documents).Any(error =>
+    error.Contains("aceeași zonă") || error.Contains("deja")),
+    "other destinations do not interfere with page labels or invoice matching");
+
+var sharedPdf = "%PDF synthetic shared source"u8.ToArray();
+var otherReceipt = shared.Add("Comun.pdf", sharedPdf, receiptRoute, target, receiptSession).Single();
+var otherPayment = shared.Add("Comun.pdf", sharedPdf, payment, target, paymentSession).Single();
+shared = new Workspace(shared.Folder);
+otherReceipt = shared.Documents.Single(doc => doc.Id == otherReceipt.Id);
+otherPayment = shared.Documents.Single(doc => doc.Id == otherPayment.Id);
+var splitReceipt = shared.Split(otherReceipt);
+Check(splitReceipt.SourceCount == 2 && otherReceipt.SourceCount == 2 &&
+    otherPayment.SourceCount == 1 && otherPayment.SourceIndex == 1,
+    "splitting a reopened upload leaves drafts for a different destination unchanged");
+otherPayment.Route = Routes.Receipt;
+Check(InvoiceReader.Validate(otherPayment, shared.Documents).Any(error =>
+    error == "Fișierul se află deja în dosar pentru această destinație."),
+    "changing a route cannot prepare a second copy for the same destination");
+otherPayment.Route = Routes.Payment;
+shared.RevertIntake(receiptSession);
+Check(shared.Documents.All(doc => doc.IntakeSessionId != receiptSession) &&
+    shared.VerifiedOriginal(otherPayment).SequenceEqual(sharedPdf) &&
+    shared.VerifiedOriginal(separateBookItems[0]).SequenceEqual(ambiguous.ToArray()),
+    "reverting one session preserves shared originals used by other destinations");
+shared.RevertIntake(paymentSession);
+Check(!File.Exists(shared.Original(otherPayment)) &&
+    File.Exists(shared.Original(separateBookItems[0])),
+    "rollback deletes shared originals only after their last destination is removed");
+
 var auditFolder = Path.Combine(folder, "audit");
 var audit = new Workspace(auditFolder);
 var sessionId = audit.BeginIntake(receiptRoute, target);
