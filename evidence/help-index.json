@@ -1,0 +1,520 @@
+{
+  "method": "7-Zip CHM extraction followed by Python HTMLParser",
+  "scope": [
+    "CHM inventory and static topic text",
+    "History document SHA-256"
+  ],
+  "help": [
+    {
+      "path": "D:\\Grafix\\contix.chm",
+      "sha256": "aedf82c91f100d37f23a386ae21ae880984066da7896ac0f96b0212cbee98a64",
+      "extractedFileCount": 19,
+      "topics": [
+        {
+          "member": "GenRap.htm",
+          "sha256": "cdd2527f8b99cadca8b958a8e77be28dd524b7644fac34f3a8fa185c9196c3e1",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Generarea rapoartelor"
+        },
+        {
+          "member": "Import.htm",
+          "sha256": "c8882e0f611a13feb93107bc5b4e96a8888bad4ea7977a5df0e5a9cc69f886f8",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Importul datelor din 'Gestix', 'Salix' si 'Imobix'"
+        },
+        {
+          "member": "Index.htm",
+          "sha256": "0cd8a70db46f724838812c6db70d457b5b2cd9c893c9d0353d1e83aea0cfe37c",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Contix"
+        },
+        {
+          "member": "IntroDate.htm",
+          "sha256": "77a76f327a81164223db3278e71eff204a9d39b805d316edffafc997a91ee7fc",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Introducerea datelor"
+        },
+        {
+          "member": "PrimiiPasi.htm",
+          "sha256": "5868fc3c9788fdb7d38000d738bd9854f68516d4fb2a9b5cbecd393432f3fa76",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Primii pasi in utilizarea aplicatiei"
+        },
+        {
+          "member": "PrivireGenerala.htm",
+          "sha256": "e2f483bab63dcc4ddaf2dcf2bfeed3aa2a3b8a67efc4deb58d024063248218ea",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "O privire generala asupra aplicatiei"
+        }
+      ],
+      "tableOfContents": [
+        {
+          "member": "toc.hhc",
+          "sha256": "a4d1e20f1659e3ddf52e0c68776c332ff392dde0cb7c7292ca2b64edf7ab75fe",
+          "entries": [
+            {
+              "title": "Asistent  Contix",
+              "member": "Index.htm"
+            },
+            {
+              "title": "O privire generala asupra aplicatiei",
+              "member": "PrivireGenerala.htm"
+            },
+            {
+              "title": "Primii pasi in utilizarea aplicatiei",
+              "member": "PrimiiPasi.htm"
+            },
+            {
+              "title": "Introducerea datelor primare",
+              "member": "IntroDate.htm"
+            },
+            {
+              "title": "Import date din alte aplicatii",
+              "member": "Import.htm"
+            },
+            {
+              "title": "Generarea rapoartelor",
+              "member": "GenRap.htm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Grafix\\gestix.chm",
+      "sha256": "9c3ebd1eae08218493616dd45f030c82728b54827610d3f7102813fa383dee5e",
+      "extractedFileCount": 28,
+      "topics": [
+        {
+          "member": "indexhlp.htm",
+          "sha256": "6ebd70c01b68dc72911843d95350082c1eb830cf7a94f520b7bc43f162db17b5",
+          "encodingUsed": "windows-1250",
+          "firstParagraph": null
+        },
+        {
+          "member": "introdate.html",
+          "sha256": "88bfdfb05783b6bca80c582fd07c43c94db781edd433416cc5d62a17b3f819ed",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Introducerea datelor primare"
+        },
+        {
+          "member": "ppart.html",
+          "sha256": "9cdacb6f1563588656e0189cb06893a27a4332a6df3ddac662727293316d15a5",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/modificarea/stergerea unui articol"
+        },
+        {
+          "member": "ppcli.html",
+          "sha256": "2eec3a1d9de8796928a6b63d8c3e8399a09c5e8f2e22b5f733a7fb1873498e53",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/modificarea/stergerea unui client"
+        },
+        {
+          "member": "ppdocies.html",
+          "sha256": "468241d2aa189213987844f570716a588005415cadf4cc3d10cd90a33c872db2",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/stergerea/modificarea unui document de iesire"
+        },
+        {
+          "member": "ppdocint.html",
+          "sha256": "04fb18ef79ecf3d815dbb714c78829548e485db420d4f5de0cab1297e8357918",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/stergerea/modificarea unui document de intrare"
+        },
+        {
+          "member": "ppfurniz.html",
+          "sha256": "b79f2fb606777b371282b06fb160dd907dc3b55fae72fbd4dd412608591126c1",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/modificarea/stergerea unui furnizor"
+        },
+        {
+          "member": "ppgest.html",
+          "sha256": "bdc2d615d79090fb2b7a7b3da6bd1ee91ce9067bac88f7427e875e936d307a4b",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Pas cu pas adaugarea/modificarea/stergerea unei gestiuni"
+        },
+        {
+          "member": "prigen.html",
+          "sha256": "d4f5b519806ac1011db96b8ba1d0b953090450ddb322e9e380ac56db53bb0818",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "O privire generala asupra aplicatiei"
+        },
+        {
+          "member": "pripas.html",
+          "sha256": "81bbdebbebe25b1b59140e94b3edf735dd4928d7c292e4ce6abb77c7a99abc41",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Primii pasi in utilizarea aplicatiei"
+        },
+        {
+          "member": "rapdiv.html",
+          "sha256": "5833351db9c8c899d5b2561bb700db50fe790aab67c987243cdc25ef812ce7e8",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Generarea rapoartelor diverse"
+        },
+        {
+          "member": "rapgest.html",
+          "sha256": "b4dab47db55487b73c2035bf9312a46b00ce51210110e58ab9121bc81fbbf784",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Generarea rapoartelor de gestiune"
+        },
+        {
+          "member": "struct.html",
+          "sha256": "1e320583d742c70727958e39db1f4985ec83bbee24805e0483f5bf46d8e9f96b",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Structura aplicatiei – paginile principale"
+        }
+      ],
+      "tableOfContents": [
+        {
+          "member": "toc.hhc",
+          "sha256": "a633133eaf373deb2cacaa5a4c21343cabb2665810fb708134214dab337d3d89",
+          "entries": [
+            {
+              "title": "Gestix - Gestiune Comerciala",
+              "member": "indexhlp.htm"
+            },
+            {
+              "title": "O privire generala asupra aplicatiei",
+              "member": "prigen.html"
+            },
+            {
+              "title": "Structura aplicatiei - paginile principale",
+              "member": "struct.html"
+            },
+            {
+              "title": "Primii pasi in utilizarea aplicatiei",
+              "member": "pripas.html"
+            },
+            {
+              "title": "Introducerea datelor primare",
+              "member": "introdate.html"
+            },
+            {
+              "title": "Generarea rapoartelor de gestiune",
+              "member": "rapgest.html"
+            },
+            {
+              "title": "Rapoarte diverse",
+              "member": "rapdiv.html"
+            },
+            {
+              "title": "Adaugarea unei gestiuni",
+              "member": "ppgest.html"
+            },
+            {
+              "title": "Adaugarea unui articol",
+              "member": "ppart.html"
+            },
+            {
+              "title": "Adaugarea unui client",
+              "member": "ppcli.html"
+            },
+            {
+              "title": "Adaugarea unui furnizor",
+              "member": "ppfurniz.html"
+            },
+            {
+              "title": "Adaugarea unui document de intrare",
+              "member": "ppdocint.html"
+            },
+            {
+              "title": "Adaugarea unui document de iesire",
+              "member": "ppdocies.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Grafix\\Imobix.chm",
+      "sha256": "de457d85ae7644c089cb87ccc12baa2b6a45f5e586e0b9cf2ffa0e583a559ac9",
+      "extractedFileCount": 19,
+      "topics": [
+        {
+          "member": "GenRap.htm",
+          "sha256": "86be3b774c3d8e749afdeb835a1d827d54d4ae8c177b2dcfc0c2acbca8a0a45e",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Generarea rapoartelor"
+        },
+        {
+          "member": "Index.htm",
+          "sha256": "0b0ce2ae32e53feb85fddacdcd4bcbde1c345ff8a0d5f3cd694ac329331a6a14",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Imobix"
+        },
+        {
+          "member": "PrimiiPasi.htm",
+          "sha256": "4f0018bf87811191eaf33029683931316b612113b516a91d538f91416688604d",
+          "encodingUsed": "iso-8859-1",
+          "firstParagraph": "Primii pasi in utilizarea aplicatiei"
+        },
+        {
+          "member": "PrivireGenerala.htm",
+          "sha256": "88522795651aadba52e494168a015cb216c69f6d9139641cd455689fd31f0c48",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "O privire generala asupra aplicatiei"
+        },
+        {
+          "member": "Structura.htm",
+          "sha256": "3497508628cf7edc0bd15c1555f344b5c2428b8e2cc0b8b5f09e03ac9b56c546",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Structura aplicatiei"
+        }
+      ],
+      "tableOfContents": [
+        {
+          "member": "toc.hhc",
+          "sha256": "b84dcf99e88d0408b6a3b1b212b9ccbdbeec83c3efa993d34912ea39b26e8b21",
+          "entries": [
+            {
+              "title": "Asistent Imobix",
+              "member": "Index.htm"
+            },
+            {
+              "title": "O privire generala asupra aplicatiei",
+              "member": "PrivireGenerala.htm"
+            },
+            {
+              "title": "Structura aplicatiei",
+              "member": "Structura.htm"
+            },
+            {
+              "title": "Primii pasi in utilizarea aplicatiei",
+              "member": "PrimiiPasi.htm"
+            },
+            {
+              "title": "Rapoarte",
+              "member": "GenRap.htm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Grafix\\salix.chm",
+      "sha256": "e9d10685ad14d08297744b7aa434c7040096b752639731e7b490aecaa74389ef",
+      "extractedFileCount": 18,
+      "topics": [
+        {
+          "member": "Index.htm",
+          "sha256": "8c375334c75717eb3a583aad68553247d34cca70e0b8161066e7bc3ba11ae4ab",
+          "encodingUsed": "windows-1252",
+          "firstParagraph": "Salix"
+        },
+        {
+          "member": "PrimiiPasi.htm",
+          "sha256": "a33329eea95e3aa55c6051a243f7f79d7c580680a5f2d1ce116bde255c4baeec",
+          "encodingUsed": "Windows-1252",
+          "firstParagraph": "Primii pasi in utilizarea aplicatiei"
+        },
+        {
+          "member": "PrivGen.htm",
+          "sha256": "f28c8125809f10c358bd44dd11fee5d2b240c5afe326cf6686694f225731c4ab",
+          "encodingUsed": "Windows-1252",
+          "firstParagraph": "O privire generala asupra aplicatiei"
+        },
+        {
+          "member": "Rapoarte.htm",
+          "sha256": "8b931e697b852656b7433fa7e95ac51f60b38d43b84a9f360b099c91e2c666f5",
+          "encodingUsed": "Windows-1252",
+          "firstParagraph": "Generarea rapoartelor"
+        },
+        {
+          "member": "Structura.htm",
+          "sha256": "8967b23ca8e6ef6edddbd810ccd559053c793198f922198f1c6f9efdaa91bf1c",
+          "encodingUsed": "Windows-1252",
+          "firstParagraph": "Structura aplicatiei – paginile principale"
+        }
+      ],
+      "tableOfContents": [
+        {
+          "member": "TocSalix.hhc",
+          "sha256": "102427aa56892099a5629f0621bf7a6b79ee4593d62f89db7ae156b2c3414681",
+          "entries": [
+            {
+              "title": "Asistent - Salix",
+              "member": "Index.htm"
+            },
+            {
+              "title": "O privire generala asupra aplicatiei",
+              "member": "PrivGen.htm"
+            },
+            {
+              "title": "Structura aplicatiei – paginile principale",
+              "member": "Structura.htm"
+            },
+            {
+              "title": "Primii pasi in utilizarea aplicatiei",
+              "member": "PrimiiPasi.htm"
+            },
+            {
+              "title": "Rapoarte",
+              "member": "Rapoarte.htm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "D:\\Grafix\\ajutor.chm",
+      "sha256": "b4b918d61658ca9c0ebb2c48e302184fbc0652dd035d0ae7eaa4a0c4f50d2e3b",
+      "extractedFileCount": 36,
+      "topics": [
+        {
+          "member": "dezinstalare.html",
+          "sha256": "2c86046a6c7b4ecb70b232ca314d10dbc74aba2a7ccf2ee7e26d47f83fb47c5c",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Pentru a dezinstala o declaratie, inainte de a lansa DUKIntegrator:"
+        },
+        {
+          "member": "instalareA.html",
+          "sha256": "90bdfca326b6dd4aeb43d12c57025d985c0bee32c7d941f8eb644cdb5da835d3",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "La lansarea programului DUKIntegrator, daca sunteti conectat la internet, se va deschide urmatoarea fereastra:"
+        },
+        {
+          "member": "instalareM.html",
+          "sha256": "bc3d25cd617eab3abc5f36d42997182671ab57a5a6a3be91a3e9114587672a04",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "ATENTIE! Este necesar sa aveti deja instalata ULTIMA versiune a programului DUKIntegrator (pentru a NU exista diferente de compatibilitate intre validatorul declaratiei si DUKIntegrator)"
+        },
+        {
+          "member": "intrebari.html",
+          "sha256": "38105ef60fa31376ae35a690c69a621da383ffec22f08619396efd0c00aae6bb",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Informatii generale program:"
+        },
+        {
+          "member": "pornire.html",
+          "sha256": "efeb111d23e1a5254256dacdc664c330c4720d6055a4e8229958ecc18f793b9b",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "1. Cerinte prelabile"
+        },
+        {
+          "member": "setari.html",
+          "sha256": "5ba120db2799c9b1ee07dfb5efa6f695b2713fbceb45c3f8a731031fc54853cc",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Toate modificarile prezentate mai jos se fac in fisierul config.properties din folderul config. Acest fisier poate fi editat cu orice editor de text (de exemplu Notepad)"
+        },
+        {
+          "member": "validarePDF.html",
+          "sha256": "b19a0455fc5b2de7649344109c98156352d1864044513ad64d097e55c1c8f103",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Validarea PDF-ului presupune urmatoarele etape:"
+        },
+        {
+          "member": "validarePDFP.html",
+          "sha256": "ac7af4f173c9d2b0d5ec10e9d72248d75fe954a7c1d1ed004f594b3b88642953",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Validarea PDF-ului presupune urmatoarele etape:"
+        },
+        {
+          "member": "ValidarePDFPS.html",
+          "sha256": "497a851265e1d69298ce944598a28b378e198ab5b2fa146a7431363511151f16",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Validarea PDF-ului presupune urmatoarele etape:"
+        },
+        {
+          "member": "validareXML.html",
+          "sha256": "8f7449a30c0fd35a81a81494a4bbc562e961b5ddd1a1cae44e034042e814793d",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "Pentru a valida un fisier XML:"
+        },
+        {
+          "member": "validareXMLP.html",
+          "sha256": "d6454d0fd9f0181b11835591d2d50a7992836d426936c5d1241174f2fd2d224a",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "ATENTIE! Fisierul PDF este creat doar daca fisierul XML este valid !"
+        },
+        {
+          "member": "validareXMLPS.html",
+          "sha256": "f1f5fc67ea590661d9b00b7b9b3b2034f95ea18480a276e6c0d3077c66d91277",
+          "encodingUsed": "UTF-8",
+          "firstParagraph": "ATENTIE! Fisierul PDF este creat doar daca fisierul XML este valid !"
+        }
+      ],
+      "tableOfContents": [
+        {
+          "member": "Table of Contents.hhc",
+          "sha256": "5d1857932fd2d330b1771c07115c9b0acb4bd6ce721bbd870359d6f49aa0f00a",
+          "entries": [
+            {
+              "title": "1. Lansare DUKIntegrator",
+              "member": "pornire.html"
+            },
+            {
+              "title": "2.1 Instalare/ Updatare automata a declaratiilor",
+              "member": "instalareA.html"
+            },
+            {
+              "title": "2.2 Instalare / Updatare manuala a declaratiilor",
+              "member": "instalareM.html"
+            },
+            {
+              "title": "3. Dezinstalare declaratii",
+              "member": "dezinstalare.html"
+            },
+            {
+              "title": "4.1.Validare XML",
+              "member": "validareXML.html"
+            },
+            {
+              "title": "4.2.Validare XML + Creare PDF",
+              "member": "validareXMLP.html"
+            },
+            {
+              "title": "4.3.Validare XML + Creare PDF + Semnare PDF",
+              "member": "validareXMLPS.html"
+            },
+            {
+              "title": "5.1.Validare PDF",
+              "member": "validarePDF.html"
+            },
+            {
+              "title": "5.2.Validare PDF + Re-creare PDF",
+              "member": "validarePDFP.html"
+            },
+            {
+              "title": "5.3.Validare PDF + Re-creare PDF + Semnare PDF",
+              "member": "ValidarePDFPS.html"
+            },
+            {
+              "title": "6. Setari",
+              "member": "setari.html"
+            },
+            {
+              "title": "7. Intrebari frecvente",
+              "member": "intrebari.html"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "histories": [
+    {
+      "path": "D:\\Grafix\\ContixIstoric.txt",
+      "sha256": "a63a9ecbaf29f6a4fa7f385237fa5efc46179aac84fe992ac84c75b4138c0130"
+    },
+    {
+      "path": "D:\\Grafix\\ContixIstoric2015.txt",
+      "sha256": "d358ca4db41b423b71a88cc841a30ef3016879291d3c4e92b87bbd1ef23ad5a3"
+    },
+    {
+      "path": "D:\\Grafix\\GestixIstoric.txt",
+      "sha256": "cff69ac7576bd1a99ae25e29984ad0f079018c5ba519c97f9d13171a5ede60e1"
+    },
+    {
+      "path": "D:\\Grafix\\ImobixIstoric.txt",
+      "sha256": "a02577b2e8eb6124a7b806f69c33044ac121f2a7376b0b4d58e065cdd6056407"
+    },
+    {
+      "path": "D:\\Grafix\\SalixIstoric.txt",
+      "sha256": "cb8758d0be922593fd7a38eecc8fbe1f1bcc430972ac8427a87d60a19c1b7b72"
+    },
+    {
+      "path": "D:\\Grafix\\CITESTE-MA.TXT",
+      "sha256": "e4d2899ced6ed11731cc7217af8ec5a00971b32e0d5c0f37f61f8f1e48dae21c"
+    }
+  ]
+}

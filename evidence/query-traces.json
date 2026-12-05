@@ -1,0 +1,301 @@
+{
+  "method": "Selected stored DAO QueryDef SQL, unexecuted",
+  "queries": [
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "u_qryBalanta",
+      "typeCode": 128,
+      "sqlSha256Utf8": "d487da15fe1f041567269dbd3ab4e8159d8d099fdb9948301eb493cffba942c1",
+      "sql": "SELECT tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContDebitor AS Simbol, tblNC.Valuta, CCur(0) AS SldInitDebit, CCur(0) AS SldInitDebitVal, CCur(0) AS SldInitCredit, CCur(0) AS SldInitCreditVal, tblNC.SumaDebit AS SumaDebit1, tblNC.SumaValuta AS SumaDebitVal, CCur(0) AS SumaCredit, CCur(0) AS SumaCreditVal, CCur(0) AS RulCumDebit, CCur(0) AS RulCumDebitVal, CCur(0) AS RulCumCredit, CCur(0) AS RulCumCreditVal\r\nFROM tblNC\r\nGROUP BY tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContDebitor, tblNC.Valuta, tblNC.SumaDebit, tblNC.SumaValuta\r\nHAVING (((tblNC.LunaOper)=[Forms]![frmPrincipal]![txtLunaOper]));\r\n\r\nUNION ALL SELECT tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContCreditor AS Simbol, tblNC.Valuta, 0 AS SldInitDebit, 0 AS SldInitDebitVal, 0 AS SldInitCredit, 0 AS SldInitCreditVal, 0 AS SumaDebit1, 0 AS SumaDebitVal, tblNC.SumaDebit AS SumaCredit, tblNC.SumaValuta AS SumaCreditVal, 0 AS RulCumDebit, 0 AS RulCumDebitVal, 0 AS RulCumCredit, 0 AS RulCumCreditVal\r\nFROM tblNC\r\nGROUP BY tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContCreditor, tblNC.Valuta, tblNC.SumaDebit, tblNC.SumaValuta\r\nHAVING (((tblNC.LunaOper)=[Forms]![frmPrincipal]![txtLunaOper]));\r\n\r\nUNION ALL SELECT tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContDebitor AS Simbol, tblNC.Valuta, 0 AS SldInitDebit, 0 AS SldInitDebitVal, 0 AS SldInitCredit, 0 AS SldInitCreditVal, 0 AS SumaDebit1, 0 AS SumaDebitVal, 0 AS SumaCredit, 0 AS SumaCreditVal, tblNC.SumaDebit AS RulCumDebit, tblNC.SumaValuta AS RulCumDebitVal, 0 AS RulCumCredit, 0 AS RulCumCreditVal\r\nFROM tblNC\r\nGROUP BY tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContDebitor, tblNC.Valuta, tblNC.SumaDebit, tblNC.SumaValuta\r\nHAVING (((tblNC.LunaOper)<[Forms]![frmPrincipal]![txtLunaOper] Or (tblNC.LunaOper)=[Forms]![frmPrincipal]![txtLunaOper]));\r\n\r\nUNION ALL SELECT tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContCreditor AS Simbol, tblNC.Valuta, 0 AS SldInitDebit, 0 AS SldInitDebitVal, 0 AS SldInitCredit, 0 AS SldInitCreditVal, 0 AS SumaDebit1, 0 AS SumaDebitVal, 0 AS SumaCredit, 0 AS SumaCreditVal, 0 AS RulCumDebit, 0 AS RulCumDebitVal, tblNC.SumaDebit AS RulCumCredit, tblNC.SumaValuta AS RulCumCreditVal\r\nFROM tblNC\r\nGROUP BY tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContCreditor, tblNC.Valuta, tblNC.SumaDebit, tblNC.SumaValuta\r\nHAVING (((tblNC.LunaOper)<[Forms]![frmPrincipal]![txtLunaOper] Or (tblNC.LunaOper)=[Forms]![frmPrincipal]![txtLunaOper]));\r\n\r\nUNION ALL SELECT tblSoldInit.SldInitID AS NcId, 0 AS LunaOper, tblSoldInit.SimbolCont AS Simbol, tblSoldInit.Valuta, tblSoldInit.SoldInitDebit AS SldInitDebit, tblSoldInit.SIDValuta AS SldInitDebitVal, tblSoldInit.SoldInitCredit AS SldInitCredit, tblSoldInit.SICValuta AS SldInitCreditVal, 0 AS SumaDebit1, 0 AS SumaDebitVal, 0 AS SumaCredit, 0 AS SumaCreditVal, tblSoldInit.RulInitDebit AS RulCumDebit, tblSoldInit.RIDValuta AS RulCumDebitVal, tblSoldInit.RulInitCredit AS RulCumCredit, tblSoldInit.RICValuta AS RulCumCreditVal\r\nFROM tblSoldInit\r\nGROUP BY tblSoldInit.SldInitID, tblSoldInit.SimbolCont, tblSoldInit.Valuta, tblSoldInit.SoldInitDebit, tblSoldInit.SIDValuta, tblSoldInit.SoldInitCredit, tblSoldInit.SICValuta, tblSoldInit.RulInitDebit, tblSoldInit.RIDValuta, tblSoldInit.RulInitCredit, tblSoldInit.RICValuta;\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryPreBalanta",
+      "typeCode": 0,
+      "sqlSha256Utf8": "ea1fd5bfe7114bf69f4a40e4bc4d92131eebefb571e64becfe8026d87bedecd9",
+      "sql": "SELECT u_qryBalanta.NcID, u_qryBalanta.LunaOper, u_qryBalanta.Simbol, u_qryBalanta.SldInitDebit, u_qryBalanta.SldInitCredit, u_qryBalanta.SumaDebit1 AS SumaDebit, u_qryBalanta.SumaCredit, u_qryBalanta.RulCumDebit, u_qryBalanta.RulCumCredit, [SldInitDebit]+[RulCumDebit] AS TSDebit, [SldInitCredit]+[RulCumCredit] AS TSCredit\r\nFROM u_qryBalanta\r\nGROUP BY u_qryBalanta.NcID, u_qryBalanta.LunaOper, u_qryBalanta.Simbol, u_qryBalanta.SldInitDebit, u_qryBalanta.SldInitCredit, u_qryBalanta.SumaDebit1, u_qryBalanta.SumaCredit, u_qryBalanta.RulCumDebit, u_qryBalanta.RulCumCredit\r\nHAVING (((u_qryBalanta.Simbol) Not Like \"8*\"));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryBalanta",
+      "typeCode": 0,
+      "sqlSha256Utf8": "50f14a89f59549e9d75bf3a126293ca7bec476381005a6004b7793713835c6f0",
+      "sql": "SELECT qryPreBalanta.Simbol, PLANCont.FelCont, PLANCont.Den, Sum(qryPreBalanta.SldInitDebit) AS SumOfSldInitDebit, Sum(qryPreBalanta.SldInitCredit) AS SumOfSldInitCredit, [SumOfRulCumDebit]-[SumOfSumaDebit] AS RulIncLunDeb, [SumOfRulCumCredit]-[SumOfSumaCredit] AS RulIncLunCredit, Sum(qryPreBalanta.SumaDebit) AS SumOfSumaDebit, Sum(qryPreBalanta.SumaCredit) AS SumOfSumaCredit, Sum(qryPreBalanta.RulCumDebit) AS SumOfRulCumDebit, Sum(qryPreBalanta.RulCumCredit) AS SumOfRulCumCredit, Sum(qryPreBalanta.TSDebit) AS SumOfTSDebit, Sum(qryPreBalanta.TSCredit) AS SumOfTSCredit, fSFDebit([SumOfTSDebit],[SumOfTSCredit],[FelCont]) AS SFDebit, fSFCredit([SumOfTSDebit],[SumOfTSCredit],[FelCont]) AS SFCredit\r\nFROM PLANCont RIGHT JOIN qryPreBalanta ON PLANCont.Simbol = qryPreBalanta.Simbol\r\nGROUP BY qryPreBalanta.Simbol, PLANCont.FelCont, PLANCont.Den;\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryIVC_2_InchidereVenituri",
+      "typeCode": 80,
+      "sqlSha256Utf8": "fe757533ff500308ef63effcfe5f321ace73fe724d6442b7a7d79e67ec6727fc",
+      "sql": "SELECT tblNC.NcID, tblNC.LunaOper, 'IVC' AS Jurnal, tblNC.SimbolContCreditor AS SCDebit, DLookUp(\"[setari]![Cont121]\",\"[setari]\") AS SCCredit, tblNC.Valuta, tblNC.SumaDebit AS Suma, tblNC.SumaValuta, 'Inchis cont de venituri.' AS Explicatia INTO tmp_IVC\r\nFROM PLANCont RIGHT JOIN tblNC ON (PLANCont.Simbol = tblNC.SimbolContCreditor) AND (PLANCont.Simbol = tblNC.SimbolContDebitor)\r\nGROUP BY tblNC.NcID, tblNC.LunaOper, tblNC.SimbolContCreditor, tblNC.Valuta, tblNC.SumaDebit, tblNC.SumaValuta\r\nHAVING (((tblNC.LunaOper)=[Forms]![frmPrincipal]![txtLunaOper]) AND ((tblNC.SimbolContCreditor) Like '7*'));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryImportDate",
+      "typeCode": 64,
+      "sqlSha256Utf8": "a3dee2b262f8334a28bbe90b89ff78d3719a8f55e3c33f7804f007ddcd20f741",
+      "sql": "INSERT INTO tblNC ( LunaOper, Jurnal, DataDoc, TipDocument, NrDocument, SimbolContDebitor, SimbolContCreditor, Partener, Valuta, SumaValuta, SumaDebit, CotaTVA, Explicatia, NAlte2, ImpGest, NrDocUrm, TipDocUrm, DataDocUrm, TVAIncasare )\r\nSELECT NCImp.LunaOper, NCImp.Jurnal, NCImp.DataDoc, NCImp.TipDoc, NCImp.NrDoc, NCImp.ContDebitor, NCImp.ContCreditor, NCImp.Partener, NCImp.Valuta, NCImp.SumaVal, NCImp.Suma, NCImp.TVA, NCImp.Explicatie, IIf(Len(fImportNrBF([Explicatie]))>0,fImportNrBF([Explicatie])) AS NrBonuri, NCImp.ImpGest, NCImp.NrDocUrm, NCImp.TipDocUrm, NCImp.DataDocUrm, NCImp.TVAIncasare\r\nFROM NCImp\r\nWHERE (((NCImp.LunaOper)=[Forms]![frmPrincipal]![lstLuna]) AND ((IIf(CLng([forms]![frmPrincipal]![lstLuna])>12,Year([DataDoc])-1,Year([DataDoc])))=[Forms]![frmPrincipal]![txtAnCurent]));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryImportDateImo",
+      "typeCode": 64,
+      "sqlSha256Utf8": "c744bc09a48e74c01bb01b353bebac9a318b523695b21de5e9cdc01ed1237279",
+      "sql": "INSERT INTO tblNC ( LunaOper, Jurnal, DataDoc, TipDocument, NrDocument, SimbolContDebitor, SimbolContCreditor, Valuta, SumaValuta, SumaDebit, CotaTVA, Explicatia, ImpImo, Partener )\r\nSELECT tmp_ImpDateImo.Luna, tmp_ImpDateImo.Jurnal, tmp_ImpDateImo.DataDoc, tmp_ImpDateImo.TipDoc, tmp_ImpDateImo.NrDoc, tmp_ImpDateImo.ContDebit, tmp_ImpDateImo.ContCredit, tmp_ImpDateImo.Valuta, tmp_ImpDateImo.SumaValuta, tmp_ImpDateImo.Suma, tmp_ImpDateImo.TVA, Left([Expl],50) AS Explicatia, tmp_ImpDateImo.ImpImobix, tmp_ImpDateImo.Partener\r\nFROM tmp_ImpDateImo\r\nWHERE (((tmp_ImpDateImo.Luna)=[Forms]![frmPrincipal]![lstLuna]) AND ((tmp_ImpDateImo.Suma)>0) AND ((IIf(CLng([forms]![frmPrincipal]![lstLuna])>12,Year([DataDoc])-1,Year([DataDoc])))=[Forms]![frmPrincipal]![txtAnCurent]));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryImportDateSal",
+      "typeCode": 64,
+      "sqlSha256Utf8": "7a430b7ff05fb498b572c5ce78b04330575ee3e01a8ea969a8d35a1d384cab8e",
+      "sql": "INSERT INTO tblNC ( LunaOper, Jurnal, DataDoc, TipDocument, NrDocument, SimbolContDebitor, SimbolContCreditor, Valuta, SumaValuta, SumaDebit, CotaTVA, Explicatia, ImpSal )\r\nSELECT tmp_ImpDateSal.Luna, tmp_ImpDateSal.JurnalContix, tmp_ImpDateSal.Data, tmp_ImpDateSal.TipDoc, tmp_ImpDateSal.NrDoc, tmp_ImpDateSal.ContDebit, tmp_ImpDateSal.ContCredit, \"ROL\" AS Valuta, 0 AS SumaVal, tmp_ImpDateSal.Suma, \"-\" AS TVA, tmp_ImpDateSal.Explicatie, tmp_ImpDateSal.ImpSal\r\nFROM tmp_ImpDateSal\r\nWHERE (((tmp_ImpDateSal.Luna)=[Forms]![frmPrincipal]![lstLuna]) AND ((tmp_ImpDateSal.Suma)>0) AND ((IIf(CLng([forms]![frmPrincipal]![lstLuna])>12,Year([Data])-1,Year([Data])))=[Forms]![frmPrincipal]![txtAnCurent]));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryImportNoteContabile_3_NC",
+      "typeCode": 64,
+      "sqlSha256Utf8": "5c267637057dfc3660de41bb260af83f8d79264b1dbb7cd2d685a202d84370d9",
+      "sql": "INSERT INTO tblNC ( LunaOper, Jurnal, CentruId, DataDoc, TipDocument, NrDocument, SimbolContDebitor, SimbolContCreditor, Partener, Valuta, SumaDebit, SumaValuta, CotaTVA, Explicatia, AltFisier, TVAIncasare )\r\nSELECT [Forms]![frmPrincipal]![lstLuna] AS LunaOper, [Forms]![frmImport]![cboJurnal] AS Jurnal, [Forms]![frmImport]![cboCentru] AS Centru, NoteContabile.DataDoc, NoteContabile.TipDoc, NoteContabile.NrDoc, NoteContabile.SimbolContDebitor, NoteContabile.SimbolContCreditor, NoteContabile.Partener, \"ROL\" AS Valuta, NoteContabile.Suma, 0 AS SumaValuta, fCotaTVA_Import([ProcentTVA]) AS ProcTVA, \"+ \" & [Explicatie] AS Explicatia_, True AS AltFisier, [Forms]![frmImport]![chkTVAi] AS TVAi\r\nFROM NoteContabile\r\nWHERE (((NoteContabile.DataDoc) Between [Forms]![frmImport]![Inc] And [Forms]![frmImport]![Sfi]));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryD394_12_facturi",
+      "typeCode": 64,
+      "sqlSha256Utf8": "a3edbc12dcb30709ba96b2b60f470596e7408034b01b2a249165c12886cbbc2b",
+      "sql": "INSERT INTO 394_facturi ( tip_factura, serie, nr, baza24, baza20, baza19, baza9, baza5, baza21, baza11, tva24, tva20, tva19, tva9, tva5, tva21, tva11 )\r\nSELECT tblFacturiSAB.TipFactura, tblFacturiSAB.Serie, tblFacturiSAB.Numar, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=24,[Baza]),IIf([ProcTVA]=24,[Baza],0)) AS Baza24, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=20,[Baza]),IIf([ProcTVA]=20,[Baza],0)) AS Baza20, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=19,[Baza]),IIf([ProcTVA]=19,[Baza],0)) AS Baza19, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=9,[Baza]),0) AS Baza9, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=5,[Baza]),IIf([ProcTVA]=5,[Baza],0)) AS Baza5, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=21,[Baza]),IIf([ProcTVA]=21,[Baza],0)) AS Baza21, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=11,[Baza]),IIf([ProcTVA]=11,[Baza],0)) AS Baza11, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=24,[TVA]),IIf([ProcTVA]=24,[TVA],0)) AS TVA24, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=20,[TVA]),IIf([ProcTVA]=20,[TVA],0)) AS TVA20, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=19,[TVA]),IIf([ProcTVA]=19,[TVA],0)) AS TVA19, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=9,[TVA]),IIf([ProcTVA]=9,[TVA],0)) AS TVA9, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=5,[TVA]),IIf([ProcTVA]=5,[TVA],0)) AS TVA5, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=21,[TVA]),IIf([ProcTVA]=21,[TVA],0)) AS TVA21, IIf(CLng([TipFactura])<3,IIf([ProcTVA]=11,[TVA]),IIf([ProcTVA]=11,[TVA],0)) AS TVA11\r\nFROM tblFacturiSAB\r\nWHERE (((tblFacturiSAB.Data) Between [Forms]![Dlg_D394]![Inc] And [Forms]![Dlg_D394]![Sfi]));\r\n"
+    },
+    {
+      "artifact": "Contix10.mde",
+      "artifactSha256": "6890d203812beff05b4b7d2dda38fb4b7743ac0ec54e9ba18a499b109b61e627",
+      "name": "qryBalantaD406",
+      "typeCode": 0,
+      "sqlSha256Utf8": "1d528946768aaa6c1ae09d604ded583c644559b1fc2260741b76a82e266f42c6",
+      "sql": "SELECT u_qryBalD406.Simbol, PLANCont.Den, PLANCont.FelCont, u_qryBalD406.Valuta, Sum(u_qryBalD406.RulajInitialDebit) AS SumOfRulajInitialDebit, Sum(u_qryBalD406.RulajInitialDebitVal) AS SumOfRulajInitialDebitVal, Sum(u_qryBalD406.RulajInitialCredit) AS SumOfRulajInitialCredit, Sum(u_qryBalD406.RulajInitialCreditVal) AS SumOfRulajInitialCreditVal, Sum(u_qryBalD406.RulajPerDebit) AS SumOfRulajPerDebit, Sum(u_qryBalD406.RulajPerDebitVal) AS SumOfRulajPerDebitVal, Sum(u_qryBalD406.RulajPerCredit) AS SumOfRulajPerCredit, Sum(u_qryBalD406.RulajPerCreditVal) AS SumOfRulajPerCreditVal, Sum(u_qryBalD406.RulajAnteriorDebit) AS SumOfRulajAnteriorDebit, Sum(u_qryBalD406.RulajAnteriorDebitVal) AS SumOfRulajAnteriorDebitVal, Sum(u_qryBalD406.RulajAnteriorCredit) AS SumOfRulajAnteriorCredit, Sum(u_qryBalD406.RulajAnteriorCreditVal) AS SumOfRulajAnteriorCreditVal, [SumOfRulajInitialDebit]+[SumOfRulajAnteriorDebit] AS RulajDebitIncPer, [SumOfRulajInitialCredit]+[SumOfRulajAnteriorCredit] AS RulajCreditIncPer, fSFDebit([RulajDebitIncPer],[RulajCreditIncPer],[FelCont]) AS SoldInitDebitPer, fSFCredit([RulajDebitIncPer],[RulajCreditIncPer],[FelCont]) AS SoldInitCreditPer, [RulajDebitIncPer]+[SumOfRulajPerDebit] AS RulajDebitSfiPer, [RulajCreditIncPer]+[SumOfRulajPerCredit] AS RulajCreditSfiPer, fSFDebit([RulajDebitSfiPer],[RulajCreditSfiPer],[FelCont]) AS SoldFinalDebit, fSFCredit([RulajDebitSfiPer],[RulajCreditSfiPer],[FelCont]) AS SoldFinalCredit, PLANCont.SAFT\r\nFROM u_qryBalD406 LEFT JOIN PLANCont ON u_qryBalD406.Simbol = PLANCont.Simbol\r\nGROUP BY u_qryBalD406.Simbol, PLANCont.Den, PLANCont.FelCont, u_qryBalD406.Valuta, PLANCont.SAFT\r\nHAVING (((PLANCont.SAFT)=True));\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qrySitStocuriIntrari",
+      "typeCode": 80,
+      "sqlSha256Utf8": "fd1db6782b81ec3e4d59d72b239ec7b32a2b475a2aa5a0c9193817d5b2248c62",
+      "sql": "SELECT DISTINCT tblIntDet.DenumireArticol, tblIntDet.UM, tblIntDet.Valuta, tblIntDet.PretIntrareVal, tblIntDet.PretIntrare, Sum(tblIntDet.Cantitate) AS CantIntrata, tblIntDet.Gestiune, CDbl(0) AS CantIesita, tblIntDet.IntDetID, tblIntDet.PretVinzareVal, tblIntDet.PretVinzare INTO tmp_SitStocuri\r\nFROM tblIntrari INNER JOIN tblIntDet ON tblIntrari.IntrariID = tblIntDet.IntrariID\r\nGROUP BY tblIntDet.DenumireArticol, tblIntDet.UM, tblIntDet.Valuta, tblIntDet.PretIntrareVal, tblIntDet.PretIntrare, tblIntDet.Gestiune, tblIntDet.IntDetID, tblIntDet.PretVinzareVal, tblIntDet.PretVinzare, tblIntrari.DataDoc, tblIntrari.Furnizor\r\nHAVING (((tblIntrari.DataDoc)<[Forms]![DlgSitStocuri]![Data] Or (tblIntrari.DataDoc)=[Forms]![DlgSitStocuri]![Data]) AND ((tblIntrari.Furnizor) Like [Forms]![DlgSitStocuri]![cboFurnizor] & \"*\"));\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qrySitStocuriIesiri",
+      "typeCode": 64,
+      "sqlSha256Utf8": "cfacea5fec47ecae2ec088741ca79732ddf3f39895ee88bf938c4effa21ad192",
+      "sql": "INSERT INTO tmp_SitStocuri ( DenumireArticol, Valuta, UM, PretIntrareVal, PretIntrare, CantIesita, Gestiune, CantIntrata, IntDetID, PretVinzare, PretVinzareVal )\r\nSELECT DISTINCT tblIesDet.DenumireArticol, tblIesDet.Valuta, tblIesDet.UM, tblIesDet.PretIntrareVal, tblIesDet.PretIntrare, Sum(tblIesDet.Cantitate) AS CantIesita, tblIesDet.Gestiune, 0 AS Intrare, tblIesDet.IesDetID, tblIesDet.PVD AS PretVinzare, tblIesDet.PVDVal AS PretVinzareVal\r\nFROM tblIesiri INNER JOIN tblIesDet ON tblIesiri.IesiriID = tblIesDet.IesiriID\r\nGROUP BY tblIesDet.DenumireArticol, tblIesDet.Valuta, tblIesDet.UM, tblIesDet.PretIntrareVal, tblIesDet.PretIntrare, tblIesDet.Gestiune, 0, tblIesDet.IesDetID, tblIesDet.PVD, tblIesDet.PVDVal, tblIesiri.DataDoc\r\nHAVING (((tblIesiri.DataDoc)<[Forms]![DlgSitStocuri]![Data] Or (tblIesiri.DataDoc)=[Forms]![DlgSitStocuri]![Data]))\r\nORDER BY tblIesDet.DenumireArticol;\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qrySitStocuri2",
+      "typeCode": 0,
+      "sqlSha256Utf8": "7a2b6bdd69e6249645e13f175f312316f243ef594606a6ad2edff2f090dfcd22",
+      "sql": "SELECT tmp_SitStocuri.Gestiune, tmp_SitStocuri.DenumireArticol, tmp_SitStocuri.UM, tmp_SitStocuri.PretIntrare, [PretIntrare]*[Stoc] AS ValInt, tmp_SitStocuri.PretVinzare, [PretVinzare]*[Stoc] AS ValIes, ([PretVinzare]*([CoefTVA]/100))+[PretVinzare] AS PretVinzareTVA, Sum([CantIntrata]-[CantIesita]) AS Stoc, tblArticole.Greutate, [Stoc]*fNoNull([Greutate]) AS Greut\r\nFROM tblArticole RIGHT JOIN tmp_SitStocuri ON tblArticole.Denumire = tmp_SitStocuri.DenumireArticol\r\nGROUP BY tmp_SitStocuri.Gestiune, tmp_SitStocuri.DenumireArticol, tmp_SitStocuri.UM, tmp_SitStocuri.PretIntrare, tmp_SitStocuri.PretVinzare, ([PretVinzare]*([CoefTVA]/100))+[PretVinzare], tblArticole.Greutate, tblArticole.TipArticol\r\nHAVING (((Sum([CantIntrata]-[CantIesita])) Not Between -0.001 And 0.001) AND ((tblArticole.TipArticol) Not Like \"Servicii\"));\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "Pre_RegistrulStocurilor",
+      "typeCode": 0,
+      "sqlSha256Utf8": "bef330589db1821235acc8cde06c23302ae6853f80fbbe3c35d53f230089cdf0",
+      "sql": "SELECT qrySitStocuri2.Gestiune, qrySitStocuri2.DenumireArticol AS Articol, qrySitStocuri2.UM, qrySitStocuri2.PretIntrare AS PretIntrareFaraTVA, qrySitStocuri2.ValInt AS ValoareIntrareFaraTVA, qrySitStocuri2.PretVinzare AS PretVinzareFaraTVA, qrySitStocuri2.ValIes AS ValoareVinzareFaraTVA, qrySitStocuri2.PretVinzareTVA, qrySitStocuri2.Stoc\r\nFROM qrySitStocuri2;\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qryExportIncasari",
+      "typeCode": 64,
+      "sqlSha256Utf8": "ce0f2dfab9a2923073cfd7a7f3345d37c8e7acc6f296eba3353415d6b187c364",
+      "sql": "INSERT INTO NCExp ( NCImpId, DataDoc, TipDoc, NrDoc, ContDebitor, ContCreditor, Valuta, SumaVal, Suma, Explicatie, Partener, Client, CUI, LunaOper, Jurnal, ImpGest, TVA, Ord, NrDocUrm, DataDocUrm, TipDocUrm )\r\nSELECT tblIncasari.IncasariID, tblIncasari.DataDocPlata, tblIncasari.TipDocPlata, fCumulareBF([TipDocPlata],[NrDocPlata]) AS NrDocPlata_, tblCasaBanca.ContContabil AS ContDebitor, tblClient.Cont AS ContCreditor, tblIncasari.Valuta, tblIncasari.SumaVal, tblIncasari.Suma, \"*Incasat \" & [TipDoc] & [NrDocUrm] & \"/\" & [DataDoc] AS Explicatie, tblIesiri.Client AS Partener, tblIesiri.Client, tblClient.CodFiscal AS CUI, Month([DataDocPlata]) AS LunaOper, tblCasaBanca.JurnalContix AS Jurnal, True AS ImpGest, \"-\" AS TVA, 11 AS Ord, fCumulareBF([TipDoc],[NrDoc]) AS NrDocUrm, tblIesiri.DataDoc AS DataDocUrm, tblIesiri.TipDoc AS TipDocUrm\r\nFROM tblClient INNER JOIN (tblCasaBanca RIGHT JOIN (tblIesiri INNER JOIN tblIncasari ON tblIesiri.IesiriID = tblIncasari.IesiriID) ON tblCasaBanca.CasaBancaId = tblIncasari.CasaBanca) ON tblClient.NumeClient = tblIesiri.Client\r\nGROUP BY tblIncasari.IncasariID, tblIncasari.DataDocPlata, tblIncasari.TipDocPlata, fCumulareBF([TipDocPlata],[NrDocPlata]), tblCasaBanca.ContContabil, tblClient.Cont, tblIncasari.Valuta, tblIncasari.SumaVal, tblIncasari.Suma, tblIesiri.Client, tblIesiri.Client, tblClient.CodFiscal, Month([DataDocPlata]), tblCasaBanca.JurnalContix, True, \"-\", 11, fCumulareBF([TipDoc],[NrDoc]), tblIesiri.DataDoc, tblIesiri.TipDoc\r\nHAVING (((tblIncasari.DataDocPlata) Between [Forms]![frmExportDate]![txtInceput] And [Forms]![frmExportDate]![txtSfirsit]) AND (Not (tblCasaBanca.ContContabil) Is Null) AND (Not (tblClient.Cont) Is Null) AND ((tblIncasari.Suma)<>0));\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qryExportPlati",
+      "typeCode": 64,
+      "sqlSha256Utf8": "e3d7d1ff947e550ef93a0e2652c6f335f7c4cac5dfca6771ad6eb84956cb8de1",
+      "sql": "INSERT INTO NCExp ( NCImpId, DataDoc, TipDoc, NrDoc, ContDebitor, ContCreditor, Valuta, SumaVal, Suma, Explicatie, Partener, Furnizor, CUI, LunaOper, Jurnal, ImpGest, TVA, Ord, NrDocUrm, DataDocUrm, TipDocUrm )\r\nSELECT tblPlati.PlatiID, tblPlati.DataDocPlata, tblPlati.TipDocPlata, tblPlati.NrDocPlata, tblFurnizor.Cont AS ContDebitor, tblCasaBanca.ContContabil AS ContCreditor, tblPlati.Valuta, tblPlati.SumaVal, tblPlati.Suma, \"*Achitat \" & [TipDoc] & [NrDoc] & \"/\" & [DataDoc] AS Explicatie, tblIntrari.Furnizor AS Partener, tblIntrari.Furnizor, tblFurnizor.CodFiscal AS CUI, Month([DataDocPlata]) AS LunaOper, tblCasaBanca.JurnalContix AS Jurnal, True AS ImpGest, \"-\" AS TVA, 10 AS Ord, tblIntrari.NrDoc AS NrDocUrm, tblIntrari.DataDoc AS DataDocUrm, tblIntrari.TipDoc AS TipDocUrm\r\nFROM tblFurnizor INNER JOIN (tblCasaBanca RIGHT JOIN (tblIntrari INNER JOIN tblPlati ON tblIntrari.IntrariID = tblPlati.IntrariID) ON tblCasaBanca.CasaBancaId = tblPlati.CasaBanca) ON tblFurnizor.NumeFurnizor = tblIntrari.Furnizor\r\nWHERE (((tblPlati.DataDocPlata) Between [Forms]![frmExportDate]![txtInceput] And [Forms]![frmExportDate]![txtSfirsit]) AND (Not (tblFurnizor.Cont) Is Null And (tblFurnizor.Cont) Like [Forms]![frmExportDate]![txtExportPlatiCD] & \"*\") AND (Not (tblCasaBanca.ContContabil) Is Null And (tblCasaBanca.ContContabil) Like [Forms]![frmExportDate]![txtExportPlatiCC] & \"*\") AND ((tblPlati.Suma)<>0));\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qryEFactura_1_Invoice",
+      "typeCode": 48,
+      "sqlSha256Utf8": "228be4d4fa5062dd69e4355f1e836c311b9c556e6cc59418274a6930dca6e39f",
+      "sql": "UPDATE tblEFInvoice SET tblEFInvoice.[<cbc:ID>] = [Forms]![frmIes]![NrDoc], tblEFInvoice.[<cbc:IssueDate>] = Format([Forms]![frmIes]![DataDoc],\"YYYY-MM-DD\"), tblEFInvoice.[<cbc:DueDate>] = Format([Forms]![frmIes]![ScadentaInc],\"YYYY-MM-DD\"), tblEFInvoice.[<cbc:InvoiceTypeCode>] = fCodDoc([Forms]![frmIes]![TipDoc]), tblEFInvoice.[<cbc:DocumentCurrencyCode>] = \"RON\", tblEFInvoice.[<cbc:Note>] = [Forms]![DlgEFactura]![txtObservatii] & \" - cont banca \" & DLookUp(\"[Director]\",\"[tblFirma]\") & \" - telefon \" & DLookUp(\"[Telefon]\",\"[tblFirma]\"), tblEFInvoice.[<cbc:Note>_] = DLookUp(\"[PunctDeLucru]\",\"[tblFirma]\") & \" - \";\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qryEFactura_7_InvoiceLine",
+      "typeCode": 64,
+      "sqlSha256Utf8": "cd8eae9ccaf868c017254f004ab69f09c1da8e93dd0f46958dccb1856def5db0",
+      "sql": "INSERT INTO tblEFInvoiceLine ( [<cbc:ID>], [<cbc:InvoicedQuantity], [<cbc:LineExtensionAmount], [<cbc:Name>], [<cbc:ID>_], [<cbc:Percent>], [<cbc:ID>__], [<cbc:PriceAmount], [<cbc:ItemClassificationCode] )\r\nSELECT qryIesDetEfactura.IesDetID, \" unitCode='\" & fUM_Efactura([UM]) & \"'>\" & [Cantitate_] AS CantitateCompus, \" currencyID=\" & \"\"\"RON\"\"\" & \">\" & Format([Valoare_],\"#0.00\") AS Valoare, qryIesDetEfactura.DenumireArticolAlteInfo, qryIesDetEfactura.RegimTVA, qryIesDetEfactura.TVA AS ProcentTVA, \"VAT\" AS TipTaxa, \" currencyID=\" & \"\"\"RON\"\"\" & \">\" & Format([PretVinzare_],\"#0.00\") AS PretFaraTVA, \" listID=\" & \"\"\"STI\"\"\" & \">\" & NZ([CodCPV],0) AS CodCPV_\r\nFROM qryIesDetEfactura;\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "qry_EF_AdaugaFactura",
+      "typeCode": 64,
+      "sqlSha256Utf8": "752d65349154ddc72e6258971c2c5e830739742ac40c6939b0c75cddcba28cba",
+      "sql": "INSERT INTO tblIntrari ( TipDoc, DataDoc, NrDoc, Furnizor, Explicatie, ScadentaPl, NrNIR, Vagon )\r\nSELECT \"Ff\" AS TipDoc, [Forms]![DlgImportDateFacturaXML]![txtFacturaDataXML] AS DataDoc, [Forms]![DlgImportDateFacturaXML]![txtFacturaNumarXML] AS NrDoc, [Forms]![DlgImportDateFacturaXML]![cboFurnizor] AS Furnizor, \"Intrare marfa/bunuri/servicii\" AS Explicatie, [Forms]![DlgImportDateFacturaXML]![txtFacturaDataXML] AS Scadenta, DMax(\"[NrNIR]\",\"[qryUltimNIR]\") AS NumarNIR, [Forms]![DlgImportDateFacturaXML]![txtFacturaDataXML] AS DataNIR;\r\n"
+    },
+    {
+      "artifact": "Gestix10.mde",
+      "artifactSha256": "81246dcbf3ce789f2e405e46bb4dc8f7b4002e09a257c491c004d1ccb9dde0b4",
+      "name": "v2_ET01_eTransport",
+      "typeCode": 0,
+      "sqlSha256Utf8": "2ce243bbe976fca397752cf8a6d5f2c0d1167308042f650cfcc274fe62183b36",
+      "sql": "SELECT tblETv2_eTransport.xmlns, tblETv2_eTransport.[xmlns:xsi], tblETv2_eTransport.[xsi:schemaLocation], fSplitAlphaNum(DLookUp(\"[CodFiscal]\",\"[tblFirma]\")) AS codDeclarant, [Forms]![frmEtransp]![RefDeclarant] AS refDeclarant\r\nFROM tblETv2_eTransport;\r\n"
+    },
+    {
+      "artifact": "Imobix10.mde",
+      "artifactSha256": "2ada8e782c2347c75f02b2416327dad7a5a126b922a35ecf6baf68373b9d38a0",
+      "name": "qryCalcAmoLunara",
+      "typeCode": 64,
+      "sqlSha256Utf8": "75bcdca4818af7e7d431eba820ea907f70721a1e12d21d69ada0d9fce130c22f",
+      "sql": "INSERT INTO tblCalculAmoLunara ( ImobilizariId, Data, ValAmoLunara, ValAmoAnuala, Luna, Anul, ContId )\r\nSELECT tblImobilizari.ImobilizariId, [Forms]![frmMain]![txtDataCrt] AS DataCrt, IIf(fNoNull([AmoLunaraUser])>0,[AmoLunaraUser],CCur(([AmoAnuala]/12)*([Indice]/100))) AS AmoLunara, tblCalculImo.AmoAnuala, [Forms]![frmMain]![lstLunaCrt] AS LunaCrt, [Forms]![frmMain]![AnCurent] AS AnCrt, tblImobilizari.ContId\r\nFROM tblGradUtil INNER JOIN (tblImobilizari INNER JOIN tblCalculImo ON tblImobilizari.ImobilizariId = tblCalculImo.ImobilizariId) ON tblGradUtil.GradUtilId = tblImobilizari.GradUtilId\r\nWHERE ((([Forms]![frmMain]![txtDataCrt]) Between [DataIncAn] And [DataSfiAn]) AND ((tblImobilizari.ImoIesita)=False) AND ((tblImobilizari.ImoConservata)=False) AND ((tblImobilizari.ImoBlocata)=False));\r\n"
+    },
+    {
+      "artifact": "Imobix10.mde",
+      "artifactSha256": "2ada8e782c2347c75f02b2416327dad7a5a126b922a35ecf6baf68373b9d38a0",
+      "name": "qryAmoLunaraValRezid2",
+      "typeCode": 0,
+      "sqlSha256Utf8": "8ea8ceffc49789e5db0791dfa8e3e281d3b2e764ab1c51a00e2f440bbaf25926",
+      "sql": "SELECT tblCalculAmoLunara.ImobilizariId, tblCalculAmoLunara.ValAmoLunara, tblCalculAmoLunara.Luna, tblCalculAmoLunara.Anul\r\nFROM tblCalculAmoLunara\r\nWHERE (((tblCalculAmoLunara.Luna)=Month([Forms]![DlgValoriReziduale_2]![txtData])) AND ((tblCalculAmoLunara.Anul)=Year([Forms]![DlgValoriReziduale_2]![txtData])));\r\n"
+    },
+    {
+      "artifact": "Imobix10.mde",
+      "artifactSha256": "2ada8e782c2347c75f02b2416327dad7a5a126b922a35ecf6baf68373b9d38a0",
+      "name": "qry_u_NC",
+      "typeCode": 128,
+      "sqlSha256Utf8": "b12bc988103efad9be0735d8e6e9a3e3efbf9dbcc4104f29318f973ff87a897a",
+      "sql": "SELECT tblImobilizari.ImobilizariId AS Id, tblImobilizari.NrDoc, tblImobilizari.DataDoc, tblPlanCont.Simbol AS ContDebit, tblPartener.ContContabil AS ContCredit, tblImobilizari.ValAmortizare AS Suma, 1 AS TipNC, \"Intrare imobilizare - \" & [Descriere] AS Explicatia, Month([DataDoc]) AS Luna, Year([DataDoc]) AS Anul, True AS ImpImobix, tblPartener.DenPart AS Partener, tblPartener.CodFiscal AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, fCotaTVA([CotaTVA]) AS TVA\r\nFROM tblPlanCont INNER JOIN (tblPartener INNER JOIN tblImobilizari ON tblPartener.PartenerID = tblImobilizari.PartenerId) ON tblPlanCont.ContID = tblImobilizari.ContId\r\nWHERE (((tblImobilizari.DataDoc) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n\r\nUNION ALL SELECT tblImobilizari.ImobilizariId AS Id, tblImobilizari.NrDoc, tblImobilizari.DataDoc, 4426 AS ContDebit, tblPartener.ContContabil AS ContCredit, fTVAAferent([ValAmortizare],[CotaTVA]) AS Suma, 1 AS TipNC, \"TVA deductibila\" AS Explicatia, Month([DataDoc]) AS Luna, Year([DataDoc]) AS Anul, True AS ImpImobix, tblPartener.DenPart AS Partener, tblPartener.CodFiscal AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, fCotaTVA([CotaTVA]) AS TVA\r\nFROM tblPartener INNER JOIN tblImobilizari ON tblPartener.PartenerID = tblImobilizari.PartenerId\r\nWHERE (((tblImobilizari.DataDoc) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n\r\nUNION ALL SELECT tblObInv.ObInvId AS Id, tblObInv.NrDoc, tblObInv.DataDoc, tblPlanCont.Simbol AS ContDebit, tblPartener.ContContabil AS ContCredit, tblObInv.ValAchizitieROL AS Suma, 3 AS TipNC, \"Intrare ob. inv. - \" & [Denumire] AS Explicatia, Month([DataDoc]) AS Luna, Year([DataDoc]) AS Anul, True AS ImpImobix, tblPartener.DenPart AS Partener, tblPartener.CodFiscal AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, fCotaTVA([CotaTVA]) AS TVA\r\nFROM tblPlanCont INNER JOIN (tblPartener INNER JOIN tblObInv ON tblPartener.PartenerID = tblObInv.PartenerId) ON tblPlanCont.ContID = tblObInv.ContId\r\nWHERE (((tblObInv.DataDoc) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n\r\nUNION ALL SELECT tblObInv.ObInvId AS Id, tblObInv.NrDoc, tblObInv.DataDoc, 4426 AS ContDebit, tblPartener.ContContabil AS ContCredit, fTVAAferent([ValAchizitieROL],[CotaTVA]) AS Suma, 3 AS TipNC, \"TVA deductibila\" AS Explicatia, Month([DataDoc]) AS Luna, Year([DataDoc]) AS Anul, True AS ImpImobix, tblPartener.DenPart AS Partener, tblPartener.CodFiscal AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, fCotaTVA([CotaTVA]) AS TVA\r\nFROM tblPartener INNER JOIN tblObInv ON tblPartener.PartenerID = tblObInv.PartenerId\r\nWHERE (((tblObInv.DataDoc) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n\r\nUNION ALL SELECT tblCalculAmoLunara.CalculAmoLunarId AS Id, \"NC_Am.Imo.\" AS NrDoc, fUltimaZi([Luna],[Anul]) AS DataDoc, tblCorespCont.ContCheltAmo AS ContDebit, tblCorespCont.ContAmo AS ContCredit, tblCalculAmoLunara.ValAmoLunara AS Suma, 2 AS TipNC, \"Amortizare imobilizare - \" & [Descriere] AS Explicatia, tblCalculAmoLunara.Luna, tblCalculAmoLunara.Anul, True AS ImpImobix, Null AS Partener, Null AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, \"-\" AS TVA\r\nFROM tblImobilizari INNER JOIN (tblCorespCont RIGHT JOIN tblCalculAmoLunara ON tblCorespCont.ContId = tblCalculAmoLunara.ContId) ON tblImobilizari.ImobilizariId = tblCalculAmoLunara.ImobilizariId\r\nWHERE (((tblCalculAmoLunara.Data) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n\r\nUNION ALL SELECT tblObInv.ObInvId AS Id, \"NC_Uz.O.I.\" AS NrDoc, tblObInv.DataDoc, 603 AS ContDebit, tblPlanCont.Simbol AS ContCredit, tblObInv.ValAchizitieROL AS Suma, 4 AS TipNC, \"Uzura ob. inv. - \" & [Denumire] AS Explicatia, Month([DataDoc]) AS Luna, Year([DataDoc]) AS Anul, True AS ImpImobix, Null AS Partener, Null AS CUI, \"ROL\" AS Valuta, 0 AS SumaValuta, \"-\" AS TVA\r\nFROM tblPlanCont INNER JOIN tblObInv ON tblPlanCont.ContID = tblObInv.ContId\r\nWHERE (((tblObInv.DataDoc) Between [Forms]![DlgNC]![txtInc] And [Forms]![DlgNC]![txtSfi]));\r\n"
+    },
+    {
+      "artifact": "Imobix10.mde",
+      "artifactSha256": "2ada8e782c2347c75f02b2416327dad7a5a126b922a35ecf6baf68373b9d38a0",
+      "name": "qryNC_Export",
+      "typeCode": 0,
+      "sqlSha256Utf8": "2772b41796428703287b6e4e795b930a29b25f863fc81e7a75fbbf3a192383a0",
+      "sql": "SELECT qry_u_NC.Id, qry_u_NC.NrDoc AS TipDoc, qry_u_NC.NrDoc AS NrDoc, qry_u_NC.DataDoc, qry_u_NC.ContDebit, qry_u_NC.ContCredit, qry_u_NC.Suma, qry_u_NC.SumaValuta, qry_u_NC.Valuta, qry_u_NC.TVA, \"*\" & [Explicatia] AS Expl, qry_u_NC.ImpImobix, qry_u_NC.Luna, qry_u_NC.Anul, qry_u_NC.Partener, qry_u_NC.CUI, fTipJurnal([TipNC]) AS Jurnal, DLookUp(\"[tblFirma]![Denumire]\",\"[tblFirma]\") AS Firma, qry_u_NC.TipNC\r\nFROM qry_u_NC\r\nWHERE (((qry_u_NC.Suma)<>0));\r\n"
+    },
+    {
+      "artifact": "Imobix10.mde",
+      "artifactSha256": "2ada8e782c2347c75f02b2416327dad7a5a126b922a35ecf6baf68373b9d38a0",
+      "name": "qryNC_Export_Oper",
+      "typeCode": 0,
+      "sqlSha256Utf8": "e1252a2b3bbc9853f9c5d5de11dec8794243f242607aa0371cdb1f5d912705d9",
+      "sql": "SELECT qry_u_NC.Id, qry_u_NC.NrDoc AS TipDoc, qry_u_NC.NrDoc AS NrDoc, qry_u_NC.DataDoc, qry_u_NC.ContDebit, qry_u_NC.ContCredit, qry_u_NC.Suma, qry_u_NC.SumaValuta, qry_u_NC.Valuta, qry_u_NC.TVA, \"*\" & [Explicatia] AS Expl, qry_u_NC.ImpImobix, qry_u_NC.Luna, qry_u_NC.Anul, qry_u_NC.Partener, qry_u_NC.CUI, fTipJurnal([TipNC]) AS Jurnal, DLookUp(\"[tblFirma]![Denumire]\",\"[tblFirma]\") AS Firma, qry_u_NC.TipNC\r\nFROM qry_u_NC\r\nWHERE (((qry_u_NC.Suma)<>0) AND ((qry_u_NC.TipNC)=[Forms]![DlgNC]![fraTipNC]));\r\n"
+    },
+    {
+      "artifact": "Salix10.mde",
+      "artifactSha256": "4fc22f644d8a37a1ff6b725d79195afde12a6bb676ec9b98e51ffadbcc4da026",
+      "name": "qryGenState1",
+      "typeCode": 0,
+      "sqlSha256Utf8": "865a24e5ea11709599daa1bd673218a2e1b234917c2c1150570f0ffb256cd05a",
+      "sql": "SELECT tblPersonal.PersID, tblPersonal.DivPers3, tblPersonal.CNP, tblPersonal.Nume, tblPersonal.Prenume, tblPersonal.Marca, tblPersonal.ModIncadrare, tblPersonal.Functia, tblPersonal.LocMunca, tblPersonal.NrOreZi, tblPersonal.SalariuBaza, tblPersonal.SporVechime, tblPersonal.SporConducere, tblPersonal.SporPremii, tblPersonal.ProcentInd2, tblPersonal.Avans, tblPersonal.PersIntret, tblPersonal.FunctieBaza, CLng([Forms]![frmMain]![lstLunaCrt]) AS Luna, DLookUp(\"[tblFirma]![AnCurent]\",\"[tblFirma]\") AS Anul, tblPersonal.RetSomaj, tblPersonal.RetCAS, tblPersonal.RetSanat, tblPersonal.RetImpSal, tblPersonal.RetPerm, tblPersonal.Regularizare, tblPersonal.StudiiSup, tblPersonal.Alte3, IIf([Maj200]=True,DLookUp(\"[SumaDeducere]\",\"[tblTaxe2018]\"),0) AS SumaMaj200, tblPersonal.Maj200, tblPersonal.Pilon2, fNoNull([AltePers11]) AS AltePers11_, fNoNull([AltePers12]) AS AltePers12_\r\nFROM tblPersonal\r\nGROUP BY tblPersonal.PersID, tblPersonal.DivPers3, tblPersonal.CNP, tblPersonal.Nume, tblPersonal.Prenume, tblPersonal.Marca, tblPersonal.ModIncadrare, tblPersonal.Functia, tblPersonal.LocMunca, tblPersonal.NrOreZi, tblPersonal.SalariuBaza, tblPersonal.SporVechime, tblPersonal.SporConducere, tblPersonal.SporPremii, tblPersonal.ProcentInd2, tblPersonal.Avans, tblPersonal.PersIntret, tblPersonal.FunctieBaza, tblPersonal.RetSomaj, tblPersonal.RetCAS, tblPersonal.RetSanat, tblPersonal.RetImpSal, tblPersonal.RetPerm, tblPersonal.Regularizare, tblPersonal.StudiiSup, tblPersonal.Alte3, IIf([Maj200]=True,DLookUp(\"[SumaDeducere]\",\"[tblTaxe2018]\"),0), tblPersonal.Maj200, tblPersonal.Pilon2, fNoNull([AltePers11]), fNoNull([AltePers12]), tblPersonal.Activ\r\nHAVING (((tblPersonal.Activ)=True));\r\n"
+    },
+    {
+      "artifact": "Salix10.mde",
+      "artifactSha256": "4fc22f644d8a37a1ff6b725d79195afde12a6bb676ec9b98e51ffadbcc4da026",
+      "name": "qryGenState2_2018",
+      "typeCode": 64,
+      "sqlSha256Utf8": "ec242fc2a71d485ca0531f608cd452fb91fb2ba9225ab4f9be47d763e7108d49",
+      "sql": "INSERT INTO tblSal ( PersID, Luna, Anul, Nume, Prenume, Marca, Functia, Compartiment, ModIncadrare, NrOreLuna, NrOreLucr, SalBaza, SalRealizat, IndCondProc, IndCondSuma, SporVechProc, SporVechSuma, SalMeritProc, SalMeritSuma, ProcInd2, SumaAlteInd2, VenitBrut, SanatAngProc, DivSal12, SanatAng, DivSal13, SomajAng, DivSal10, CASAng, DivSal11, VenitNet, DedPersBaza, VenitBazaCalcul, ImpozitSal, SalariuNet, Avans, RestPlata, CASAngProc, SomajAngProc, ZileNorma, ZileEF, RetSomaj, RetCAS, RetSanat, RetImpSal, Retineri, PersIntret, FunctieBaza, SporSuplProc, SporSuplProc2, SporSuplProc3, SporNoapteProc, SumaScutita, DivSal14 )\r\nSELECT qryGenState1.PersID, qryGenState1.Luna, qryGenState1.Anul, qryGenState1.Nume, qryGenState1.Prenume, qryGenState1.Marca, qryGenState1.Functia, qryGenState1.LocMunca, qryGenState1.ModIncadrare, [NrOreZi]*[Forms]![DlgGenState]![NrZileLucr] AS OreLucratoare, [OreLucratoare] AS OreLucrate, qryGenState1.SalariuBaza, qryGenState1.SalariuBaza AS SalRealiz, qryGenState1.SporConducere, fRoundN([SalariuBaza]*([SporConducere]/100),0) AS SumaConduce, qryGenState1.SporVechime, fRoundN(([SalariuBaza]+[SumaConduce])*([SporVechime]/100),0) AS SumaVechime, qryGenState1.SporPremii, IIf([Alte3]>0,[Alte3],fRoundN(([SalariuBaza])*([SporPremii]/100),0)) AS SalMeritSuma, qryGenState1.ProcentInd2, fRoundN(([SalariuBaza])*([ProcentInd2]/100),0) AS SumaAlteInd2, fRoundN([SalariuBaza]+[SumaVechime]+[SumaConduce]+[SalMeritSuma]+[SumaAlteInd2],2) AS VenitBrut, tblTaxe2018.SAN2018, IIf([Regularizare]=True,[SalMinimBrut],0) AS BazaSan, fRoundN(IIf([RetSanat]=True,([VenitBrut]-[SumaMaj200])*([San2018]/100),0),0) AS SanatateSuma, IIf([Regularizare]=True,fSanSalMinim([StudiiSup],1,1),0) AS SanMinim, 0 AS SomajSuma, IIf([Regularizare]=True,[SalMinimBrut],0) AS BazaCAS, fRoundN(IIf([RetCAS]=True,fPlafonCASAng([VenitBrut]-[SumaMaj200])*([CAS2018]/100),0),0) AS CASSuma, IIf([Regularizare]=True,fCASSalMinim([StudiiSup],1,1),0) AS CASMinim, [VenitBrut]-[SomajSuma]-[SanatateSuma]-[CASSuma] AS VenitNet, fDed2023([VenitBrut]-[SumaMaj200],[PersIntret],[FunctieBaza]) AS DeduceriPersonale, NoMinus([VenitNet]-[SumaMaj200]-[DeduceriPersonale]-[DedSupl2023]) AS VBC, IIf([RetImpSal]=True,fImpSal2008([VBC]),0) AS ImpozitSal, [VenitNet]-[ImpozitSal] AS SalNet, qryGenState1.Avans, [SalNet]-[Avans]-[RetPerm] AS RestPlata, tblTaxe2018.CAS2018 AS CASProc, 0 AS SomProc, [Forms]![DlgGenState]![NrZileLucr] AS ZileNorma, [Forms]![DlgGenState]![NrZileLucr] AS ZileEf, qryGenState1.RetSomaj, qryGenState1.RetCAS, qryGenState1.RetSanat, qryGenState1.RetImpSal, qryGenState1.RetPerm, qryGenState1.PersIntret, qryGenState1.FunctieBaza, fProcentOS(1) AS ProcentOS1, fProcentOS(2) AS ProcentOS2, fProcentOS(3) AS ProcentOreSD, fProcentOS(4) AS ProcentOreNoapte, qryGenState1.SumaMaj200, fDedSupl26([AltePers11_],[VenitBrut])+fDedSupl_100Copil([AltePers12_]) AS DedSupl2023\r\nFROM qryGenState1, tblTaxe2018\r\nGROUP BY qryGenState1.PersID, qryGenState1.Luna, qryGenState1.Anul, qryGenState1.Nume, qryGenState1.Prenume, qryGenState1.Marca, qryGenState1.Functia, qryGenState1.LocMunca, qryGenState1.ModIncadrare, qryGenState1.SalariuBaza, qryGenState1.SalariuBaza, qryGenState1.SporConducere, qryGenState1.SporVechime, qryGenState1.SporPremii, qryGenState1.ProcentInd2, tblTaxe2018.SAN2018, qryGenState1.Avans, tblTaxe2018.CAS2018, qryGenState1.RetSomaj, qryGenState1.RetCAS, qryGenState1.RetSanat, qryGenState1.RetImpSal, qryGenState1.RetPerm, qryGenState1.PersIntret, qryGenState1.FunctieBaza, fProcentOS(1), fProcentOS(2), fProcentOS(3), fProcentOS(4), qryGenState1.SumaMaj200, qryGenState1.DivPers3, qryGenState1.Regularizare, tblTaxe2018.ImpozitSal2018, qryGenState1.NrOreZi, qryGenState1.StudiiSup, qryGenState1.Alte3, tblTaxe2018.SalMinimBrut, tblTaxe2018.SalMinim, qryGenState1.AltePers11_, qryGenState1.AltePers12_\r\nHAVING (((qryGenState1.DivPers3)<>\"7\" And (qryGenState1.DivPers3)<>\"9\") AND (([PersId] & [Nume]) Like [Forms]![DlgGenState]![cboAngajat] & \"*\")) OR (((qryGenState1.DivPers3) Is Null) AND (([PersId] & [Nume]) Like [Forms]![DlgGenState]![cboAngajat] & \"*\"));\r\n"
+    },
+    {
+      "artifact": "Salix10.mde",
+      "artifactSha256": "4fc22f644d8a37a1ff6b725d79195afde12a6bb676ec9b98e51ffadbcc4da026",
+      "name": "qryAsiguratiStatPlata",
+      "typeCode": 0,
+      "sqlSha256Utf8": "cbcbcc0390bdcfb65d857ef85200a45dcda5f79455976e77d4668c142be8c689",
+      "sql": "SELECT [Nume] & \" \" & [Prenume] AS NumePrenume, tblAsiguratiVenit.Luna, tblAsiguratiVenit.Anul, tblAsigurati.CNP, tblAsigurati.Profesia, tblAsiguratiVenit.VenitBrut, tblAsiguratiVenit.Pensie, tblAsiguratiVenit.Sanatate, tblAsiguratiVenit.ImpozitVenit, tblAsiguratiVenit.RestPlata, tblAsiguratiVenit.CheltForf\r\nFROM tblAsigurati INNER JOIN tblAsiguratiVenit ON tblAsigurati.AsiguratId = tblAsiguratiVenit.AsiguratId\r\nWHERE (((tblAsiguratiVenit.Luna)=[Forms]![DlgRaportAsigurati]![cboLuna]) AND ((tblAsiguratiVenit.Anul)=[Forms]![DlgRaportAsigurati]![cboAnul]) AND ((tblAsigurati.CNP) Like [Forms]![DlgRaportAsigurati]![cboAsigurati] & \"*\"));\r\n"
+    },
+    {
+      "artifact": "Salix10.mde",
+      "artifactSha256": "4fc22f644d8a37a1ff6b725d79195afde12a6bb676ec9b98e51ffadbcc4da026",
+      "name": "u_mtqryExportNC",
+      "typeCode": 80,
+      "sqlSha256Utf8": "b13cc83cbebd7910770f7804b0e3e1f245b27d0cde473b1bc9066b1ae7cf521c",
+      "sql": "SELECT tblNcSal.Ord, tblNcSal.TipOper, fUltimaZi([Luna]) AS Data, \"StatPlata\" AS TipDoc, \"StatPlata\" AS NrDoc, tblNcSal.ContDebit, tblNcSal.ContCredit, tblNcSal.JurnalContix, [Explicatia] & \" luna: \" & [Luna] & \"/\" & [Anul] AS Explicatie, fExportNC([Ord]) AS Suma, CLng([Forms]![frmMain]![lstLunaCrt]) AS Luna, CLng([Forms]![frmMain]![AnCurent]) AS Anul, True AS ImpSal, tblNcSal.Explicatia, DLookUp(\"[Denumire]\",\"tblFirma\") AS Firma INTO tmp_ExportNC\r\nFROM tblNcSal\r\nGROUP BY tblNcSal.Ord, tblNcSal.TipOper, \"StatPlata\", \"StatPlata\", tblNcSal.ContDebit, tblNcSal.ContCredit, tblNcSal.JurnalContix, fExportNC([Ord]), True, tblNcSal.Explicatia, DLookUp(\"[Denumire]\",\"tblFirma\");\r\n"
+    },
+    {
+      "artifact": "Update_Gestix.mde",
+      "artifactSha256": "6d3df3f39829ff9d0474ceb0776672deba66f24b8346d0593ef06d4f70d31ebb",
+      "name": "qryUpd_tblRegCas47_1",
+      "typeCode": 48,
+      "sqlSha256Utf8": "df67dc8fc0d1444b8f706fc995fc954686d2e36718cba40c1b733dcb8529944f",
+      "sql": "UPDATE tblRegCas SET tblRegCas.CasaBancaId = 1\r\nWHERE (((tblRegCas.CasaBancaId) Is Null));\r\n"
+    },
+    {
+      "artifact": "Update_Gestix.mde",
+      "artifactSha256": "6d3df3f39829ff9d0474ceb0776672deba66f24b8346d0593ef06d4f70d31ebb",
+      "name": "qryUpd_tblRegCas47_2",
+      "typeCode": 48,
+      "sqlSha256Utf8": "5de7c97dc5e383b5b1d6e2426ebc20b952e138a9f59ce800069a520121223be1",
+      "sql": "UPDATE tblRegCas SET tblRegCas.Valuta = \"ROL\", tblRegCas.SumaVal = 0, tblRegCas.CursVal = 0\r\nWHERE (((tblRegCas.Valuta) Is Null));\r\n"
+    },
+    {
+      "artifact": "Update_Gestix.mde",
+      "artifactSha256": "6d3df3f39829ff9d0474ceb0776672deba66f24b8346d0593ef06d4f70d31ebb",
+      "name": "qryUpdate_tblIncasari48",
+      "typeCode": 48,
+      "sqlSha256Utf8": "45fc7a35b7cb2c5d1afede55b2e1d65b899be62b047e7f86dbc12b202e136279",
+      "sql": "UPDATE tblIncasari SET tblIncasari.CasaBanca = 1\r\nWHERE (((tblIncasari.[Casa/Banca]) Like \"Casa\") AND ((tblIncasari.CasaBanca) Is Null));\r\n"
+    },
+    {
+      "artifact": "Update_Imobix.mde",
+      "artifactSha256": "e47d8f8c178e19a88f336be2e4eb9228dd4d10c22d1a3aa1b19d95b01942ff65",
+      "name": "qryUpd_tblCodClasif",
+      "typeCode": 48,
+      "sqlSha256Utf8": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sql": ""
+    },
+    {
+      "artifact": "Update_Imobix.mde",
+      "artifactSha256": "e47d8f8c178e19a88f336be2e4eb9228dd4d10c22d1a3aa1b19d95b01942ff65",
+      "name": "qryUpd_tblObInv",
+      "typeCode": 48,
+      "sqlSha256Utf8": "ff03f17846a60634b4054c2b7bb2ae5ecd14a514e20471d45ff6c31b9b1b51f6",
+      "sql": "UPDATE tblObInv SET tblObInv.PretUnitar = [tblObInv]![ValAchizitieROL], tblObInv.Cantitate = 1;\r\n"
+    },
+    {
+      "artifact": "Update_Salix.mde",
+      "artifactSha256": "e70697d8ce8c9122ef3875605b99a3f390d53c6b4044c74ba305db33b1b2f4ef",
+      "name": "qryUpd_tblFirma39",
+      "typeCode": 48,
+      "sqlSha256Utf8": "2f14e7de936b356058ba3a685a33daa792a0c46cd417bfd82aefb285dedd6e64",
+      "sql": "UPDATE tblFirma SET tblFirma.CategorieAngajator = \"PersoanaJuridica\", tblFirma.FormaJuridica = \"SocietateComerciala\", tblFirma.FormaOrganizare = \"SocietateCuRaspundereLimitata\", tblFirma.FormaProprietate = \"Privata\", tblFirma.TipSocietate = \"SediuSocial\", tblFirma.CodSiruta = DLookUp(\"[tblRSLocalitati]![CodSiruta]\",\"[tblRSLocalitati]\",\"[tblRSLocalitati]![Nume]=\" & \"\"\"\" & [tblFirma]![Loc] & \"\"\"\");\r\n"
+    },
+    {
+      "artifact": "Update_Salix.mde",
+      "artifactSha256": "e70697d8ce8c9122ef3875605b99a3f390d53c6b4044c74ba305db33b1b2f4ef",
+      "name": "qryUpd_tblPersonal39",
+      "typeCode": 48,
+      "sqlSha256Utf8": "19d7927216f640dfa5a592dc15546f03fc8ebff7834c7099f768c2e125404fd1",
+      "sql": "UPDATE tblPersonal SET tblPersonal.CodCOR = [tblPersonal]![Studii], tblPersonal.CodSIRUTA = DLookUp(\"[tblRSLocalitati]![CodSiruta]\",\"[tblRSLocalitati]\",\"[tblRSLocalitati]![Nume]=\" & \"\"\"\" & [tblPersonal]![Localitate] & \"\"\"\"), tblPersonal.Cetatenie = \"Romana\", tblPersonal.Tara = \"România\", tblPersonal.TipID = \"CarteIdentitate\", tblPersonal.TipContractRS = \"ContractIndividualMunca\", tblPersonal.DurataContractRS = \"Nedeterminata\", tblPersonal.DataContractRS = [tblPersonal]![DataAng], tblPersonal.StareContractRS = IIf([Activ]=True,\"ContractStareActiv\",\"ContractStareIncetare\"), tblPersonal.TemeiLegalIncetare = IIf([Activ]=False,\"Art55LitB\"), tblPersonal.RepartizareTimpMunca = \"OreDeZi\", tblPersonal.IntervalRepartizareOre = IIf([NrOreZI]<8,\"OrePeZi\"), tblPersonal.RaportatInRS = True;\r\n"
+    },
+    {
+      "artifact": "Update_Salix.mde",
+      "artifactSha256": "e70697d8ce8c9122ef3875605b99a3f390d53c6b4044c74ba305db33b1b2f4ef",
+      "name": "qryUpd_tblSal34",
+      "typeCode": 48,
+      "sqlSha256Utf8": "50cc636b8e9c29d195fd18135daee6636c5c5694ca86fb2aa3368f1940e064f1",
+      "sql": "UPDATE tblSal SET tblSal.RegularizV = 0, tblSal.ProcInd2 = 0, tblSal.SumaAlteInd2 = 0, tblSal.Alte1 = 0, tblSal.Alte2 = 0, tblSal.Alte3 = 0;\r\n"
+    }
+  ]
+}
