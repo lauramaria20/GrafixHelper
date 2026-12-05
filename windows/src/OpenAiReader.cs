@@ -12,7 +12,7 @@ public sealed record ReadDraft(string Location, Invoice? Invoice, List<EntryFiel
 
 internal static class OpenAiReader
 {
-    public const string DefaultModel = "gpt-5-mini";
+    public const string DefaultModel = "gpt-6.1-terra";
     private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false })
     {
         Timeout = TimeSpan.FromMinutes(3)

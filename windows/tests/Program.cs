@@ -155,7 +155,10 @@ var reopened = new Workspace(folder);
 Check(reopened.Documents.Count == 1 && reopened.Documents[0].Invoice.Lines[0].Received == 2m &&
     Workspace.IsCurrent(reopened.Documents[0]), "workspace survives reopening");
 
-using var request = JsonDocument.Parse(OpenAiReader.RequestBody("sample"u8.ToArray(), ".pdf", "gpt-5-mini"));
+var freshPreferences = new Preferences();
+using var request = JsonDocument.Parse(OpenAiReader.RequestBody("sample"u8.ToArray(), ".pdf", freshPreferences.Model));
+Check(request.RootElement.GetProperty("model").GetString() == "gpt-6.1-terra",
+    "fresh installations use GPT-6.1 Terra for OpenAI requests");
 Check(request.RootElement.GetProperty("store").GetBoolean() == false &&
     request.RootElement.GetProperty("input")[0].GetProperty("content")[1].GetProperty("file_data").GetString()!.StartsWith("data:application/pdf;base64,") &&
     request.RootElement.GetProperty("text").GetProperty("format").GetProperty("strict").GetBoolean(), "AI PDF request uses inline content and strict fields");
