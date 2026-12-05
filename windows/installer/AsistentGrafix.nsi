@@ -14,12 +14,26 @@ SetCompressor /SOLID lzma
 !define REMOVE_EXE "Dezinstaleaza.exe"
 !define OWNER_FILE ".asistent-grafix"
 !define OWNER "AsistentGrafix.Install"
-!define APP_MUTEX "Local\AsistentGrafix.Setup"
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AsistentGrafix"
+!ifdef QA_ID
+  !define INSTALL_ROOT "$TEMP\GrafixInstallerQA-${QA_ID}"
+  !define INSTALL_PATH "${INSTALL_ROOT}\app"
+  !define APP_MUTEX "Local\AsistentGrafix.Setup.QA.${QA_ID}"
+  !define WINDOW_TITLE "Asistent Grafix QA ${QA_ID}"
+  !define UNINSTALL_KEY "Software\GrafixHelper\InstallerChecks\${QA_ID}"
+  !define START_LINK "${INSTALL_ROOT}\Start Menu\Asistent Grafix.lnk"
+  !define DESKTOP_LINK "${INSTALL_ROOT}\Desktop\Asistent Grafix.lnk"
+!else
+  !define INSTALL_PATH "$LOCALAPPDATA\Programs\Asistent Grafix"
+  !define APP_MUTEX "Local\AsistentGrafix.Setup"
+  !define WINDOW_TITLE "${APP}"
+  !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\AsistentGrafix"
+  !define START_LINK "$SMPROGRAMS\Asistent Grafix.lnk"
+  !define DESKTOP_LINK "$DESKTOP\Asistent Grafix.lnk"
+!endif
 
 Name "${APP}"
 OutFile "${SETUP_OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\Asistent Grafix"
+InstallDir "${INSTALL_PATH}"
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
 
@@ -56,7 +70,7 @@ VIAddVersionKey /LANG=${LANG_ROMANIAN} "LegalCopyright" "© Asistent Grafix"
     SetErrorLevel 2
     Abort
   ${EndIf}
-  FindWindow $0 "" "${APP}"
+  FindWindow $0 "" "${WINDOW_TITLE}"
   ${If} $0 != 0
     MessageBox MB_OK|MB_ICONEXCLAMATION "Închideți Asistent Grafix, apoi porniți din nou instalarea sau dezinstalarea." /SD IDOK
     SetErrorLevel 3
@@ -76,7 +90,7 @@ VIAddVersionKey /LANG=${LANG_ROMANIAN} "LegalCopyright" "© Asistent Grafix"
 
 Function .onInit
   SetShellVarContext current
-  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Asistent Grafix"
+  StrCpy $INSTDIR "${INSTALL_PATH}"
   ${IfNot} ${AtLeastWin10}
     MessageBox MB_OK|MB_ICONEXCLAMATION "Această versiune necesită Windows 10 sau o versiune mai nouă." /SD IDOK
     SetErrorLevel 4
@@ -124,8 +138,8 @@ Section "Asistent Grafix"
   ${EndIf}
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\${REMOVE_EXE}"
-  CreateShortCut "$SMPROGRAMS\Asistent Grafix.lnk" "$INSTDIR\${MAIN_EXE}" "" "$INSTDIR\${MAIN_EXE}" 0
-  CreateShortCut "$DESKTOP\Asistent Grafix.lnk" "$INSTDIR\${MAIN_EXE}" "" "$INSTDIR\${MAIN_EXE}" 0
+  CreateShortCut "${START_LINK}" "$INSTDIR\${MAIN_EXE}" "" "$INSTDIR\${MAIN_EXE}" 0
+  CreateShortCut "${DESKTOP_LINK}" "$INSTDIR\${MAIN_EXE}" "" "$INSTDIR\${MAIN_EXE}" 0
   ${If} ${Errors}
     SetErrorLevel 9
     Abort "Scurtăturile sau dezinstalarea nu au putut fi înregistrate."
@@ -148,7 +162,7 @@ SectionEnd
 
 Function un.onInit
   SetShellVarContext current
-  ${If} $INSTDIR != "$LOCALAPPDATA\Programs\Asistent Grafix"
+  ${If} $INSTDIR != "${INSTALL_PATH}"
     SetErrorLevel 11
     Abort
   ${EndIf}
@@ -168,8 +182,8 @@ Section "Uninstall"
     Abort "Unele fișiere sunt în uz. Închideți asistentul și încercați din nou."
   ${EndIf}
   !include "${REMOVE_DIRS}"
-  Delete "$SMPROGRAMS\Asistent Grafix.lnk"
-  Delete "$DESKTOP\Asistent Grafix.lnk"
+  Delete "${START_LINK}"
+  Delete "${DESKTOP_LINK}"
   DeleteRegKey HKCU "${UNINSTALL_KEY}"
   Delete "$INSTDIR\${OWNER_FILE}"
   Delete "$INSTDIR\${REMOVE_EXE}"
