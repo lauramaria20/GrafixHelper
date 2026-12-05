@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
 
@@ -30,6 +31,9 @@ sealed class HistoryWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         SetResourceReference(BackgroundProperty, "Canvas");
         SetResourceReference(ForegroundProperty, "Ink");
+        sessions.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "LabeledListBoxItem");
+        AutomationProperties.SetName(sessions, "Sesiuni de încărcare");
+        AutomationProperties.SetName(entries, "Activitatea din sesiune");
         var layout = new Grid { Margin = new Thickness(16) };
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(290) });
         layout.ColumnDefinitions.Add(new ColumnDefinition());

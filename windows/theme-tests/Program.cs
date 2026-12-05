@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.IO;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -58,6 +59,49 @@ internal static class Program
             window.Close();
         }
         VerifyRouteAccessibility();
+        VerifyHistory(apply);
+    }
+
+    private static void VerifyHistory(MethodInfo apply)
+    {
+        using var scratch = new TempWorkspace();
+        var workspace = new Workspace(scratch.Folder);
+        workspace.Settings = workspace.Settings with { Theme = "Întunecată" };
+        workspace.Save();
+        var historyType = typeof(App).Assembly.GetType("GrafixHelper.HistoryWindow", throwOnError: true)!;
+        var window = (Window)Activator.CreateInstance(historyType, workspace)!;
+        window.Left = -10000;
+        window.Top = -10000;
+        window.ShowInTaskbar = false;
+        window.ShowActivated = false;
+        window.Show();
+        try
+        {
+            foreach (string theme in new[] { "Deschisă", "Întunecată" })
+            {
+                apply.Invoke(null, new object[] { new Preferences { Theme = theme } });
+                Layout(window);
+                var sessions = Descendant<ListBox>(window, _ => true);
+                var session = new ListBoxAutomationPeer(sessions).GetChildren().Single();
+                Equal("Toată activitatea", session.GetName(), "history session name");
+
+                var header = Descendant<DataGridColumnHeader>(window, item => item.Content is "Data și ora");
+                var surface = (Border)header.Template.FindName("HeaderBackground", header);
+                Contrast(header.Foreground, surface.Background, $"{theme}: history column header");
+                if (header.Template.FindName("PART_RightHeaderGripper", header) is not Thumb)
+                    throw new InvalidOperationException("History column resize handle is missing.");
+                var arrow = (FrameworkElement)header.Template.FindName("SortArrow", header);
+                header.Column.SortDirection = ListSortDirection.Ascending;
+                Equal(Visibility.Visible, arrow.Visibility, "history sort indicator");
+                header.Column.SortDirection = null;
+                Equal(Visibility.Collapsed, arrow.Visibility, "history unsorted indicator");
+            }
+            Console.WriteLine("Passed history headers and accessible session labels in both themes.");
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static void VerifyRouteAccessibility()
