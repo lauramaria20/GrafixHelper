@@ -4,7 +4,7 @@ Aplicație Windows pentru pregătirea documentelor în Gestix, Contix, Imobix ș
 
 ## Instalare
 
-Deschideți **Asistent-Grafix-Setup-0.2.5.exe** și urmați pașii în limba română. Asistentul se instalează offline, pentru contul Windows curent, și apare pe desktop și în meniul Start. Instalatorul include .NET Desktop 10 LTS și bibliotecile WPF pentru Windows x86. Pe un PC x64, aplicația rulează în mod compatibil 32 de biți. Folosiți o ediție Windows 11 sau Windows 10 aflată în suport pentru .NET 10. [Versiuni Windows acceptate de Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions)
+Deschideți **Asistent-Grafix-Setup-0.2.6.exe** și urmați pașii în limba română. Asistentul se instalează offline, pentru contul Windows curent, și apare pe desktop și în meniul Start. Instalatorul include .NET Desktop 10 LTS și bibliotecile WPF pentru Windows x86. Pe un PC x64, aplicația rulează în mod compatibil 32 de biți. Folosiți o ediție Windows 11 sau Windows 10 aflată în suport pentru .NET 10. [Versiuni Windows acceptate de Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions)
 
 | Ce folosiți | Ce trebuie să aveți pe calculator |
 | --- | --- |
@@ -67,9 +67,11 @@ Aplicația folosește C# și WPF. `src` conține proiectul, iar `tests` conține
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 dotnet restore .\tests\Checks.csproj --configfile .\NuGet.Config
 dotnet run --project .\tests\Checks.csproj -c Release --no-restore
-.\installer\Build-Installer.ps1 -Compiler C:\Tools\NSIS\makensis.exe -OutputDirectory .\build-0.2.5
+.\installer\Build-Installer.ps1 -Compiler C:\Tools\NSIS\makensis.exe -OutputDirectory .\build-0.2.6
 ```
 
 Testele verifică ZIP-ul cu două facturi, separarea din răspunsuri AI simulate, exportul XML original pentru factura aleasă, diferențele la recepție și fișele ghidate pentru cele patru aplicații. Citirea live necesită cheia utilizatorului. Salvarea în Grafix trebuie verificată pe o firmă fictivă în versiunea folosită.
+
+La o instalare nouă, modelul implicit pentru citirea cu AI este GPT-6.1 Terra (`gpt-6.1-terra`). Cheia API se configurează în **Setări → Citire cu AI** pe fiecare PC.
 
 Pentru verificarea AI live pe acest PC, rulați `dotnet run --project .\tests\Checks.csproj -c Release -- --live-ai`. Comanda folosește cheia din `OPENAI_API_KEY` sau din Windows Credential Manager și trimite către OpenAI doar cele trei exemple de pontaj fictiv incluse în teste. Verifică rezultatele și redeschide dosarul temporar pentru a confirma persistarea propunerilor.
