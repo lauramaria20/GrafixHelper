@@ -3,7 +3,9 @@ param(
     [Parameter(Mandatory)][string]$Compiler,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$RuntimeVersion = '10.0.15',
-    [string]$Dotnet = 'dotnet'
+    [string]$Dotnet = 'dotnet',
+    [ValidatePattern('^[a-f0-9]{32}$')][string]$QaId,
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$QaVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,13 +17,15 @@ if (Test-Path -LiteralPath $output) { throw 'Choose a new installer build direct
 New-Item -Type Directory -Path $output | Out-Null
 $payload = Join-Path $output 'payload'
 $version = ([xml](Get-Content -Raw -LiteralPath $project)).Project.PropertyGroup.Version
+if ($QaVersion -and -not $QaId) { throw 'A version override requires an isolated QA installer.' }
+if ($QaVersion) { $version = $QaVersion }
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a three-part app version.' }
 
 $icon = Join-Path $source 'src\Assets\AsistentGrafix.ico'
 if (-not (Test-Path -LiteralPath $icon -PathType Leaf)) { throw 'Generate src/Assets with installer/make-icon.py first.' }
 & $Dotnet restore $project --configfile (Join-Path $source 'NuGet.Config') -r win-x86 -p:SelfContained=true "-p:RuntimeFrameworkVersion=$RuntimeVersion"
 if ($LASTEXITCODE -ne 0) { throw '.NET restore failed.' }
-& $Dotnet publish $project -c Release -r win-x86 --self-contained true --no-restore "-p:RuntimeFrameworkVersion=$RuntimeVersion" -p:DebugType=none -o $payload
+& $Dotnet publish $project -c Release -r win-x86 --self-contained true --no-restore "-p:RuntimeFrameworkVersion=$RuntimeVersion" "-p:Version=$version" -p:DebugType=none -o $payload
 if ($LASTEXITCODE -ne 0) { throw '.NET publish failed.' }
 
 $items = @(Get-ChildItem -LiteralPath $payload -Recurse -Force)
@@ -64,13 +68,15 @@ $legacyCommands = foreach ($name in $legacyFiles) {
 Set-Content -LiteralPath $removeLegacy -Value @($legacyCommands) -Encoding UTF8
 
 $kilobytes = [int][Math]::Ceiling(($files | Measure-Object Length -Sum).Sum / 1KB)
-$setup = Join-Path $output "Asistent-Grafix-Setup-$version.exe"
+$setupName = if ($QaId) { "Asistent-Grafix-QA-$version.exe" } else { "Asistent-Grafix-Setup-$version.exe" }
+$setup = Join-Path $output $setupName
 $compilerArgs = @(
     '/INPUTCHARSET', 'UTF8', '/V2',
     "/DAPP_VERSION=$version", "/DICON_FILE=$icon", "/DPAYLOAD_DIR=$payload", "/DPAYLOAD_KB=$kilobytes",
-    "/DREMOVE_FILES=$removeFiles", "/DREMOVE_DIRS=$removeDirs", "/DREMOVE_LEGACY=$removeLegacy", "/DSETUP_OUTPUT=$setup",
-    (Join-Path $PSScriptRoot 'AsistentGrafix.nsi')
+    "/DREMOVE_FILES=$removeFiles", "/DREMOVE_DIRS=$removeDirs", "/DREMOVE_LEGACY=$removeLegacy", "/DSETUP_OUTPUT=$setup"
 )
+if ($QaId) { $compilerArgs += "/DQA_ID=$QaId" }
+$compilerArgs += Join-Path $PSScriptRoot 'AsistentGrafix.nsi'
 & $compilerPath @compilerArgs
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $setup)) { throw 'NSIS compilation failed.' }
 Get-Item -LiteralPath $setup

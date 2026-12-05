@@ -15,3 +15,9 @@ Instalatorul nu are semnătură Authenticode. Windows poate afișa un avertismen
 [Instrucțiuni pentru utilizatori](../README.md) · [Fluxuri și formate Grafix](../input-coverage.md)
 
 Pictograma originală apare în aplicație și în scurtături. Fișierele de lucru sunt `src/Assets/AsistentGrafix.ico` și `src/Assets/AsistentGrafix.png`. Scriptul `make-icon.py` recreează ambele fișiere cu Python. `Build-Installer.ps1` publică programul și compilează instalatorul cu NSIS. [Descărcare NSIS](https://nsis.sourceforge.io/Download)
+
+## Test local
+
+Rulați `.\Test-InstallerLocally.ps1 -Compiler C:\Tools\NSIS\makensis.exe` de pe PC-ul de test. Scriptul compilează două pachete QA cu versiuni diferite din aceeași sursă și verifică instalarea x86, upgrade-ul, dezinstalarea și integritatea datelor fictive. Folosește un dosar temporar și o intrare de registru dedicată fiecărei rulări. Rezultatele verifică mecanismul de upgrade pentru aceste pachete QA.
+
+Pentru verificarea Access x86, rulați `..\tests\Test-NativeAccessSmoke.ps1` din Windows PowerShell pe 32 de biți. Testul creează o bază MDB temporară, scrie un rând prin Access și verifică totalul salvat prin DAO.
