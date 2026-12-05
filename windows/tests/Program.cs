@@ -5,6 +5,12 @@ using System.Text;
 using System.Text.Json;
 using GrafixHelper;
 
+if (OperatingSystem.IsWindows() && args is ["--windows-jet"])
+{
+    WindowsJetChecks.Run();
+    return;
+}
+
 if (args is ["--live-ai"])
 {
     Environment.ExitCode = await LiveAiChecks.Run();

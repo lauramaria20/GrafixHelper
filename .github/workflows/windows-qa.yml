@@ -28,6 +28,14 @@ jobs:
         run: dotnet restore windows/tests/Checks.csproj --configfile windows/NuGet.Config
       - name: Run synthetic tests
         run: dotnet run --project windows/tests/Checks.csproj -c Release --no-restore
+      - name: Check Windows Jet with the x86 build
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:RUNNER_TEMP 'grafix-jet-x86'
+          dotnet publish windows/tests/Checks.csproj -c Release -r win-x86 --self-contained --configfile windows/NuGet.Config -o $probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & (Join-Path $probe 'Checks.exe') --windows-jet
+          exit $LASTEXITCODE
       - name: Restore WPF theme checks
         run: dotnet restore windows/theme-tests/ThemeChecks.csproj --configfile windows/NuGet.Config
       - name: Run WPF theme checks

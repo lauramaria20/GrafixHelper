@@ -1,10 +1,10 @@
 # Instalare Asistent Grafix
 
-1. Deschideți **Asistent-Grafix-Setup-0.2.6.exe** și urmați pașii în limba română.
+1. Deschideți **Asistent-Grafix-Setup-0.2.7.exe** și urmați pașii în limba română.
 2. La final, lăsați bifat **Deschide Asistent Grafix**. Îl găsiți și pe desktop sau în meniul Start.
 3. Apăsați **Conectează Grafix** pentru a găsi și confirma scurtăturile. După alegerea destinației, folosiți **Alege firma și baza…**. În **Setări** puteți adăuga cheia OpenAI pentru citirea cu AI. Modelul implicit la instalarea nouă este GPT-6.1 Terra.
 
-Instalatorul include runtime-ul necesar asistentului. Se instalează pentru contul Windows curent și nu solicită drepturi de administrator. Programul folosește aplicațiile Grafix și Access deja instalate. Asistentul păstrează documentele și istoricul în `%LOCALAPPDATA%\GrafixHelper`.
+Instalatorul include runtime-ul necesar asistentului. Se instalează pentru contul Windows curent și nu solicită drepturi de administrator. Asistentul citește bazele MDB cu Jet din Windows și pregătește documentele independent de Office. Pentru lansare, folosește aplicația Grafix și, când aceasta o cere, versiunea Access compatibilă deja instalată. Documentele și istoricul se păstrează în `%LOCALAPPDATA%\GrafixHelper`.
 
 Pentru actualizare, închideți asistentul și deschideți noul instalator. Pentru dezinstalare, folosiți intrarea **Asistent Grafix** din lista de aplicații instalate în Windows. Datele de lucru se păstrează în dosarul local al asistentului.
 

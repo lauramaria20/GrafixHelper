@@ -96,6 +96,12 @@ Function .onInit
     SetErrorLevel 4
     Abort
   ${EndIf}
+  ReadRegStr $0 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion" "CurrentBuildNumber"
+  ${If} $0 < 14393
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Asistentul Grafix necesită Windows 10 versiunea 1607 sau o versiune mai nouă." /SD IDOK
+    SetErrorLevel 4
+    Abort
+  ${EndIf}
   !insertmacro GuardRunning
   ${If} ${FileExists} "$INSTDIR\*.*"
     !insertmacro ReadOwnerMarker
