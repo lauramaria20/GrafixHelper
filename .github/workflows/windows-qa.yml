@@ -31,4 +31,5 @@ jobs:
       - name: Restore WPF theme checks
         run: dotnet restore windows/theme-tests/ThemeChecks.csproj --configfile windows/NuGet.Config
       - name: Run WPF theme checks
+        timeout-minutes: 3
         run: dotnet run --project windows/theme-tests/ThemeChecks.csproj -c Release --no-restore

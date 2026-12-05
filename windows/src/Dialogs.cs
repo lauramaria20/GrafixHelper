@@ -14,7 +14,7 @@ abstract class HelperDialog : Window
     protected HelperDialog(string title, double width)
     {
         Title = title;
-        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/AsistentGrafix.ico"));
+        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/GrafixHelper;component/Assets/AsistentGrafix.ico"));
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 14;
         SetResourceReference(BackgroundProperty, "Canvas");
