@@ -199,16 +199,38 @@ doc.PreparedRevision = InvoiceReader.Hash(JsonSerializer.SerializeToUtf8Bytes(ne
     doc.Id, doc.Hash, doc.Company, doc.CompanyId, doc.Warehouse, doc.Route, doc.ReceiptDate, doc.Invoice
 }));
 Check(Workspace.IsCurrent(doc), "a prepared revision from version 0.1 still opens");
-foreach (var route in new[] { "Contix · Notă în jurnal", "Imobix · Imobilizare", "Salix · Pontaj", "Gestix · Plată furnizor" })
+foreach (var route in Routes.Applications.SelectMany(Routes.ForApp))
 {
-    var source = Encoding.UTF8.GetBytes(route);
-    var guided = work.Add(route + ".txt", source).Single();
-    guided.Route = route;
-    foreach (var field in Routes.Find(route).Required) guided.Fields.Add(new EntryField { Name = field, Value = "<test>" });
-    var path = work.Prepare(guided);
+    var routeWork = new Workspace(Path.Combine(folder, "route-checks", Guid.NewGuid().ToString("N")))
+        { Settings = work.Settings };
+    var extension = route.Invoice || route.NativeSource ? ".xml" : ".txt";
+    var source = route.Invoice ? xml : "<fixture/>"u8.ToArray();
+    var draft = routeWork.Add("input" + extension, source, route).Single();
+    if (route.Name == Routes.Receipt)
+    {
+        draft.ReceiptDate = draft.Invoice.Date;
+        foreach (var line in draft.Invoice.Lines)
+        {
+            line.Received = line.Quantity;
+            line.Item = "Articol demonstrativ";
+        }
+    }
+    if (route.Required.Length > 0)
+    {
+        if (!Rejects(() => routeWork.Prepare(draft)))
+            throw new Exception($"Missing required fields accepted for {route.Name}");
+        foreach (var field in route.Required)
+            draft.Fields.Add(new EntryField { Name = field, Value = "<test>" });
+    }
+    var path = routeWork.Prepare(draft);
     var sheet = File.ReadAllText(Path.Combine(path, "Verificare.html"));
-    Check(File.ReadAllBytes(Path.Combine(path, "Sursa.txt")).SequenceEqual(source) &&
-        sheet.Contains("&lt;test&gt;") && !File.Exists(Path.Combine(path, "Factura-import-Gestix.xml")), $"guided handoff to {route}");
+    var nativeInvoice = Path.Combine(path, "Factura-import-Gestix.xml");
+    var expectedNativeInvoice = route.Name is Routes.Receipt or Routes.Purchase;
+    Check(draft.Route == route.Name && Workspace.IsCurrent(draft) &&
+        sheet.Contains(System.Net.WebUtility.HtmlEncode(expectedNativeInvoice ? Routes.EInvoiceImport : route.Screen)) &&
+        (expectedNativeInvoice ? File.ReadAllBytes(nativeInvoice).SequenceEqual(source) : !File.Exists(nativeInvoice)) &&
+        (route.Invoice || File.ReadAllBytes(Path.Combine(path, "Sursa" + extension)).SequenceEqual(source)) &&
+        (route.Required.Length == 0 || sheet.Contains("&lt;test&gt;")), $"handoff to {route.Name}");
 }
 if (OperatingSystem.IsWindows()) CheckGrafixShortcuts(work);
 

@@ -28,3 +28,7 @@ jobs:
         run: dotnet restore windows/tests/Checks.csproj --configfile windows/NuGet.Config
       - name: Run synthetic tests
         run: dotnet run --project windows/tests/Checks.csproj -c Release --no-restore
+      - name: Restore WPF theme checks
+        run: dotnet restore windows/theme-tests/ThemeChecks.csproj --configfile windows/NuGet.Config
+      - name: Run WPF theme checks
+        run: dotnet run --project windows/theme-tests/ThemeChecks.csproj -c Release --no-restore
