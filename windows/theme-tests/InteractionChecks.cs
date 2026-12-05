@@ -66,6 +66,8 @@ internal static class InteractionChecks
             var queue = Named<ListBox>(window, "Queue");
             var grid = Named<DataGrid>(window, "Lines");
             var add = Named<Button>(window, "AddButton");
+            var destinationHelp = Named<Expander>(window, "DestinationHelp");
+            var destinationPath = Named<TextBlock>(window, "DestinationPath");
 
             var files = new DataObject(DataFormats.FileDrop, new[] { firstFile, secondFile });
             Require(window.AllowDrop && RaiseDrop(window, files), "File drop did not reach the intake handler.");
@@ -80,6 +82,11 @@ internal static class InteractionChecks
                 .Single(peer => peer.GetName() == Routes.Find(Routes.Purchase).Label);
             ((ISelectionItemProvider)supplierRoute.GetPattern(PatternInterface.SelectionItem)).Select();
             Require((routes.SelectedItem as EntryRoute)?.Name == Routes.Purchase, "Accessible selection did not choose the invoice route.");
+            Require(!destinationHelp.IsExpanded && !destinationPath.IsVisible, "Technical instructions start expanded.");
+            ((IExpandCollapseProvider)new ExpanderAutomationPeer(destinationHelp).GetPattern(PatternInterface.ExpandCollapse)).Expand();
+            FlushLayout(window);
+            Require(destinationHelp.IsExpanded && destinationPath.IsVisible && destinationPath.Text == Routes.Find(Routes.Purchase).Screen,
+                "Expanding the help did not show the selected route's Grafix screen.");
 
             WithDialog(window, companyButton, dialog =>
             {
@@ -89,7 +96,10 @@ internal static class InteractionChecks
             });
             WaitUntil(window, () => continueButton.IsEnabled, "Company confirmation did not enable intake.");
             Click(continueButton);
-            Require(add.IsEnabled, "Add documents was disabled after confirmation.");
+            Require(add.IsEnabled && Named<FrameworkElement>(window, "Empty").IsVisible,
+                "The empty document view or its add action was unavailable after confirmation.");
+            Require(Named<TextBlock>(window, "ConfirmedDestination").Text.Contains(company.Display, StringComparison.Ordinal),
+                "The document view did not identify the company for new files.");
             Require(RaiseDrop(window, files), "The confirmed workspace did not handle the file drop.");
             WaitUntil(window, () => add.IsEnabled && workspace.Documents.Count == 2, "The routed drop did not finish importing both invoices.");
             Require(verifications == 2 && workspace.Sessions.Count == 1 &&
@@ -155,9 +165,12 @@ internal static class InteractionChecks
                 // Render a 1440x900 physical-pixel viewport at each DPI without changing Windows settings.
                 window.Width = 1440 / scale;
                 window.Height = 900 / scale;
+                var original = Named<Button>(window, "OpenOriginalButton");
+                original.BringIntoView();
                 FlushLayout(window);
                 var viewport = new Rect(root.RenderSize);
-                foreach (var control in new FrameworkElement[] { add, Named<FrameworkElement>(window, "Queue"), Named<FrameworkElement>(window, "PrepareButton") })
+                foreach (var control in new FrameworkElement[] { add, Named<FrameworkElement>(window, "Queue"),
+                    original, Named<Button>(window, "PrepareButton") })
                 {
                     var bounds = control.TransformToAncestor(root).TransformBounds(new Rect(control.RenderSize));
                     Require(control.IsVisible && bounds.Width > 0 && bounds.Height > 0 &&

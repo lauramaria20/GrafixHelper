@@ -80,15 +80,19 @@ sealed class SettingsWindow : HelperDialog
         var theme = AddChoice(appearance, "Temă", Appearance.Themes, settings.Theme);
         var accent = AddChoice(appearance, "Culoare de accent", Appearance.Accents, settings.Accent);
         var model = new TextBox { Text = settings.Model };
-        ai.Children.Add(new Label { Content = "Model OpenAI", Target = model });
+        var modelLabel = new Label { Content = "Model OpenAI", Target = model };
+        AutomationProperties.SetLabeledBy(model, modelLabel);
+        ai.Children.Add(modelLabel);
         ai.Children.Add(model);
         var token = new PasswordBox { Padding = new Thickness(7), Margin = new Thickness(0, 4, 0, 9) };
-        ai.Children.Add(new Label { Content = "Token OpenAI nou sau de înlocuire", Target = token });
+        var tokenLabel = new Label { Content = "Cheie OpenAI", Target = token };
+        AutomationProperties.SetLabeledBy(token, tokenLabel);
+        ai.Children.Add(tokenLabel);
         ai.Children.Add(token);
-        var remove = new CheckBox { Content = "Șterge tokenul salvat", Margin = new Thickness(0, 0, 0, 9) };
+        var remove = new CheckBox { Content = "Șterge cheia salvată", Margin = new Thickness(0, 0, 0, 9) };
         ai.Children.Add(remove);
         ai.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap,
-            Text = "Tokenul rămâne în Windows Credential Manager. Lăsați câmpul gol pentru a păstra tokenul curent." });
+            Text = "Lasă câmpul gol dacă vrei să păstrezi cheia salvată." });
         Buttons("Salvează", () =>
         {
             if (remove.IsChecked == true && token.Password.Length > 0)

@@ -34,11 +34,12 @@ sealed class HistoryWindow : Window
         sessions.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "LabeledListBoxItem");
         AutomationProperties.SetName(sessions, "Sesiuni de încărcare");
         AutomationProperties.SetName(entries, "Activitatea din sesiune");
-        var layout = new Grid { Margin = new Thickness(16) };
+        var layout = new Grid { Margin = new Thickness(20) };
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(290) });
         layout.ColumnDefinitions.Add(new ColumnDefinition());
-        var sidebar = new DockPanel { Margin = new Thickness(0, 0, 14, 0) };
-        var title = new TextBlock { Text = "Sesiuni de încărcare", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) };
+        var sidebar = new DockPanel { Margin = new Thickness(0, 0, 16, 0) };
+        var title = new TextBlock { Text = "Sesiuni de încărcare" };
+        title.SetResourceReference(StyleProperty, "Section");
         DockPanel.SetDock(title, Dock.Top);
         sidebar.Children.Add(title);
         var actions = new StackPanel();
