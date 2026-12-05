@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory, ParameterSetName='Prepare')][string]$PublisherTemplates,
     [Parameter(Mandatory, ParameterSetName='Prepare')][string]$SalixCabinet,
     [Parameter(Mandatory, ParameterSetName='Audit')][switch]$VerifyExisting,
+    [Parameter(ParameterSetName='Audit')][string]$LaunchAlias,
     [Parameter(Mandatory)][string]$ScratchDirectory
 )
 
@@ -83,9 +84,19 @@ $products = @(
 )
 $baselineFile = Join-Path $scratch 'grafix-fixture-baseline.json'
 $baseline = @{}
+$auditRoots = @($scratch)
 if ($VerifyExisting) {
     Assert-FixturePath $scratch
     Assert-FixturePath $baselineFile
+    if ($LaunchAlias) {
+        $aliasDirectory = Get-Item -LiteralPath $LaunchAlias -Force
+        $aliasTargets = @($aliasDirectory.Target)
+        if ($aliasDirectory.LinkType -ne 'Junction' -or $aliasTargets.Count -ne 1 -or
+            [IO.Path]::GetFullPath($aliasTargets[0]).TrimEnd('\') -ne $scratch.TrimEnd('\')) {
+            throw 'The launch alias must be a junction that points directly to the synthetic fixture directory.'
+        }
+        $auditRoots += $aliasDirectory.FullName
+    }
     $entries = Get-Content -LiteralPath $baselineFile -Raw | ConvertFrom-Json
     foreach ($entry in $entries) {
         if ($entry.frontend -notmatch '^[0-9a-f]{64}$' -or $entry.backend -notmatch '^[0-9a-f]{64}$') {
@@ -112,6 +123,10 @@ try {
         $frontPath = Join-Path $scratch ($name + '10.mde')
         $jetLink = ';DATABASE=' + $backPath
         $dbfLink = 'dBase IV;HDR=NO;IMEX=2;DATABASE=' + $scratch
+        $acceptedJetLinks = foreach ($root in $auditRoots) {
+            ';DATABASE=' + (Join-Path $root ($name + 'DB\' + [IO.Path]::GetFileName($product.Original)))
+        }
+        $acceptedDbfLinks = foreach ($root in $auditRoots) { 'dBase IV;HDR=NO;IMEX=2;DATABASE=' + $root }
         if (!$VerifyExisting) {
             [void][IO.Directory]::CreateDirectory($directory)
             Copy-Item -LiteralPath (Join-Path $scratch $product.Template) -Destination $backPath
@@ -151,9 +166,9 @@ try {
             foreach ($table in $reopened.TableDefs) {
                 $connect = [string]$table.Connect
                 if (!$connect) { continue }
-                if ($name -eq 'Salix' -and $connect -eq $dbfLink -and $table.SourceTableName -in $salixDbfs) {
+                if ($name -eq 'Salix' -and $connect -in $acceptedDbfLinks -and $table.SourceTableName -in $salixDbfs) {
                     Assert-FixturePath (Join-Path $scratch $table.SourceTableName)
-                } elseif ($connect -ne $jetLink) {
+                } elseif ($connect -notin $acceptedJetLinks) {
                     throw "Non-fixture link in ${name}: $($table.Name)"
                 }
                 $recordset = $reopened.OpenRecordset("SELECT * FROM [$($table.Name)] WHERE 1=0", 4)
@@ -193,6 +208,7 @@ try {
     }
     [pscustomobject]@{
         scratchDirectory = $scratch
+        launchAlias = $LaunchAlias
         workgroup = $workgroup
         applications = @($report)
         mode = $PSCmdlet.ParameterSetName
