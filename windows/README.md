@@ -71,3 +71,5 @@ dotnet run --project .\tests\Checks.csproj -c Release --no-restore
 ```
 
 Testele verifică ZIP-ul cu două facturi, separarea din răspunsuri AI simulate, exportul XML original pentru factura aleasă, diferențele la recepție și fișele ghidate pentru cele patru aplicații. Citirea live necesită cheia utilizatorului. Salvarea în Grafix trebuie verificată pe o firmă fictivă în versiunea folosită.
+
+Pentru verificarea AI live pe acest PC, rulați `dotnet run --project .\tests\Checks.csproj -c Release -- --live-ai`. Comanda folosește cheia din `OPENAI_API_KEY` sau din Windows Credential Manager și trimite către OpenAI doar cele trei exemple de pontaj fictiv incluse în teste. Verifică rezultatele și redeschide dosarul temporar pentru a confirma persistarea propunerilor.

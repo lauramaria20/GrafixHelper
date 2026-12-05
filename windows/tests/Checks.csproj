@@ -13,5 +13,6 @@
     <Compile Include="../src/GrafixShortcuts.cs" Link="GrafixShortcuts.cs"/>
     <Compile Include="../src/CompanyDatabases.cs" Link="CompanyDatabases.cs"/>
     <None Include="Factura-demo.xml" CopyToOutputDirectory="PreserveNewest"/>
+    <None Update="live-fixtures/*" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>
