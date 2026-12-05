@@ -4,15 +4,15 @@ Aplicație Windows pentru pregătirea documentelor în Gestix, Contix, Imobix ș
 
 ## Instalare
 
-Deschideți **Asistent-Grafix-Setup-0.2.6.exe** și urmați pașii în limba română. Asistentul se instalează offline, pentru contul Windows curent, și apare pe desktop și în meniul Start. Instalatorul include .NET Desktop 10 LTS și bibliotecile WPF pentru Windows x86. Pe un PC x64, aplicația rulează în mod compatibil 32 de biți. Folosiți o ediție Windows 11 sau Windows 10 aflată în suport pentru .NET 10. [Versiuni Windows acceptate de Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions)
+Deschideți **Asistent-Grafix-Setup-0.2.7.exe** și urmați pașii în limba română. Asistentul se instalează offline, pentru contul Windows curent, și apare pe desktop și în meniul Start. Instalatorul include .NET Desktop 10 LTS și bibliotecile WPF pentru Windows x86. Pe un PC x64, aplicația rulează în mod compatibil 32 de biți. Folosiți o ediție Windows 11 sau Windows 10 aflată în suport pentru .NET 10. [Versiuni Windows acceptate de Microsoft](https://learn.microsoft.com/en-us/dotnet/core/install/windows#supported-versions)
 
 | Ce folosiți | Ce trebuie să aveți pe calculator |
 | --- | --- |
-| Asistentul și citirea locală a facturilor XML sau ZIP | Instalați asistentul și confirmați baza firmei pentru documentele noi. Citirea numelui și a CUI-ului din fișierele `.mdb` folosește componenta Windows DAO pe 32 de biți. |
+| Asistentul, citirea bazelor MDB și pregătirea documentelor | Instalați asistentul și confirmați baza firmei. Citirea MDB folosește Jet OLE DB pe 32 de biți din Windows. Puteți pregăti documentele cu Office pe 32 sau 64 de biți ori pe un PC fără Office. |
 | Citirea cu AI a fotografiilor sau fișierelor PDF | Conexiune la internet și o cheie OpenAI, introdusă în **Setări**. |
 | Introducerea documentelor în Grafix | Aplicația Grafix corespunzătoare, instalată și configurată local. Dacă acea ediție cere Access pe 32 de biți, trebuie să existe o instalare Office sau Access Runtime compatibilă. |
 
-Microsoft oferă gratuit Access Runtime pe 32 și 64 de biți. Pe calculatoarele cu Office Click-to-Run, Access Runtime preia arhitectura instalării Office existente. Dacă există Office pe 64 de biți, verificați cerințele ediției Grafix înainte de a instala Access. [Microsoft 365 Access Runtime](https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime)
+Compatibilitatea lansatorului depinde de ediția Grafix. Front-end-urile compilate pentru Access pe 32 de biți au nevoie de Access sau Access Runtime pe 32 de biți. Verificați compatibilitatea înainte de a adăuga Runtime lângă suita Office existentă. [Microsoft 365 Access Runtime](https://support.microsoft.com/en-us/access/download-and-install-microsoft-365-access-runtime)
 
 Pentru actualizare, închideți asistentul și rulați noul instalator. Pentru dezinstalare, folosiți intrarea **Asistent Grafix** din lista de aplicații instalate în Windows. Dosarul de lucru se păstrează în `%LOCALAPPDATA%\GrafixHelper`.
 
@@ -28,7 +28,9 @@ Instalatorul este nesemnat. Windows poate afișa un avertisment despre editor. F
 
 ## Firme și baze de date
 
-După ce conectați scurtăturile, asistentul caută fișierele de firmă `.mdb` în folderul instalării și în subfolderul acestuia numit `GestixDB`, `ContixDB`, `ImobixDB` sau `SalixDB`, după aplicația aleasă. Deschide fișierele în mod de citire și verifică structura aplicației, numele firmei și CUI-ul. Pentru un folder diferit sau o bază din rețea, folosiți **Alege fișier .mdb…** cu aceeași cale pe care o folosiți în Grafix. Dacă instalarea are un grup de lucru separat, selectați același fișier prin **Grup de lucru .mdw…**.
+În **Conectează Grafix**, alegeți executabilul, scurtătura sau fișierul de pornire Access pentru fiecare aplicație. Pentru `MSACCESS.EXE`, asistentul caută scurtătura aplicației alese pe desktop și în meniul Start. În **Alege firma**, lista arată fișierele `.mdb` identificate în instalare și în folderul produsului, de exemplu `GestixDB`. Asistentul citește bazele pentru a verifica structura, numele firmei și CUI-ul.
+
+Pentru o bază aflată în alt folder sau în rețea, folosiți **Alege fișier .mdb…**. Dacă baza cere un grup de lucru, asistentul folosește grupul descoperit în instalare sau fișierul `System.mdw` din profil când acesta există. Pe un PC proaspăt configurat, puteți selecta grupul livrat cu instalarea Grafix prin **Grup de lucru .mdw…**, apoi alegeți baza firmei.
 
 Când o firmă are două fișiere cu același CUI, lista le afișează separat, cu căile complete. Calea confirmată se păstrează în fiecare document și se afișează în fișa pregătită. Înainte de a încărca un lot, asistentul recitește baza și verifică CUI-ul. Dacă un XML de achiziție are un alt cumpărător, asistentul refuză fișierul și afișează firma de destinație.
 
@@ -67,7 +69,7 @@ Aplicația folosește C# și WPF. `src` conține proiectul, iar `tests` conține
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
 dotnet restore .\tests\Checks.csproj --configfile .\NuGet.Config
 dotnet run --project .\tests\Checks.csproj -c Release --no-restore
-.\installer\Build-Installer.ps1 -Compiler C:\Tools\NSIS\makensis.exe -OutputDirectory .\build-0.2.6
+.\installer\Build-Installer.ps1 -Compiler C:\Tools\NSIS\makensis.exe -OutputDirectory .\build-0.2.7
 ```
 
 Testele verifică ZIP-ul cu două facturi, separarea din răspunsuri AI simulate, exportul XML original pentru factura aleasă, diferențele la recepție și fișele ghidate pentru cele patru aplicații. Citirea live necesită cheia utilizatorului. Salvarea în Grafix trebuie verificată pe o firmă fictivă în versiunea folosită.

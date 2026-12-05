@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -19,9 +20,12 @@ public sealed record CompanyDatabase(string App, string Path, string Company, st
 [SupportedOSPlatform("windows")]
 internal static class CompanyDatabases
 {
+    private const int TableSchema = 20;
+    private const int ProviderNotFound = unchecked((int)0x800A0E7A);
+
     public static (CompanyDatabase[] Companies, int Unverified) Discover(string app, string shortcut)
     {
-        var (folders, workgroup) = GrafixShortcuts.Installation(shortcut);
+        var (folders, workgroup) = GrafixShortcuts.Installation(app, shortcut);
         workgroup ??= Workgroup(folders);
         var candidates = folders.SelectMany(folder => new[] { System.IO.Path.Combine(folder, app + "DB"), folder })
             .Distinct(StringComparer.OrdinalIgnoreCase).SelectMany(CompanyFiles).Distinct(StringComparer.OrdinalIgnoreCase);
@@ -36,9 +40,9 @@ internal static class CompanyDatabases
             .ThenBy(company => company.Path, StringComparer.OrdinalIgnoreCase).ToArray(), unverified);
     }
 
-    public static string? DefaultWorkgroup(string shortcut)
+    public static string? DefaultWorkgroup(string app, string shortcut)
     {
-        var installation = GrafixShortcuts.Installation(shortcut);
+        var installation = GrafixShortcuts.Installation(app, shortcut);
         return installation.Workgroup ?? Workgroup(installation.Folders);
     }
 
@@ -68,6 +72,12 @@ internal static class CompanyDatabases
         if (!System.IO.Path.IsPathFullyQualified(path) ||
             !System.IO.Path.GetExtension(path).Equals(".mdb", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
             throw new InvalidDataException("Alegeți fișierul .mdb al firmei din Grafix.");
+        if (workgroup == null)
+        {
+            var profileWorkgroup = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Microsoft", "Access", "System.mdw");
+            if (File.Exists(profileWorkgroup)) workgroup = profileWorkgroup;
+        }
         if (workgroup != null && (!System.IO.Path.IsPathFullyQualified(workgroup) ||
             !System.IO.Path.GetExtension(workgroup).Equals(".mdw", StringComparison.OrdinalIgnoreCase) || !File.Exists(workgroup)))
             throw new InvalidDataException("Fișierul grupului de lucru Grafix nu este disponibil.");
@@ -80,52 +90,82 @@ internal static class CompanyDatabases
             "Salix" => ("tblFirma", "tblPersonal", "tblPontaj"),
             _ => throw new ArgumentOutOfRangeException(nameof(app))
         };
-        dynamic? engine = null, workspaces = null, session = null, database = null, tables = null, rows = null, fields = null;
+        if (Environment.Is64BitProcess)
+            throw MissingJet();
+        var properties = new DbConnectionStringBuilder
+        {
+            ["Provider"] = "Microsoft.Jet.OLEDB.4.0",
+            ["Data Source"] = path,
+            ["Mode"] = "Read",
+            ["User ID"] = "Admin"
+        };
+        if (workgroup != null) properties["Jet OLEDB:System Database"] = workgroup;
+
+        dynamic? connection = null, rows = null, fields = null;
         try
         {
-            var provider = Type.GetTypeFromProgID("DAO.DBEngine.36") ??
-                throw new InvalidDataException("Componenta DAO pe 32 de biți lipsește. Verificați instalarea Grafix.");
-            engine = Activator.CreateInstance(provider);
-            if (workgroup != null) engine!.SystemDB = workgroup;
-            workspaces = engine!.Workspaces;
-            session = workspaces.Item(0);
-            database = session.OpenDatabase(path, false, true);
-            tables = database.TableDefs;
-            foreach (var name in new[] { identity, records, details })
-            {
-                dynamic? definition = null;
-                try
-                {
-                    definition = tables.Item(name);
-                    if (!string.IsNullOrEmpty((string)definition.Connect))
-                        throw new InvalidDataException($"Alegeți baza de date a firmei din {app}, cu tabelele ei locale.");
-                }
-                catch (COMException) { throw new InvalidDataException($"Fișierul ales nu are structura unei baze de firmă {app}."); }
-                finally { Release(definition); }
-            }
-            rows = database.OpenRecordset($"SELECT TOP 2 [Denumire], [CodFiscal] FROM [{identity}]", 4);
+            var provider = Type.GetTypeFromProgID("ADODB.Connection") ?? throw MissingJet();
+            connection = Activator.CreateInstance(provider)!;
+            connection.Open(properties.ConnectionString);
+            RequireLocalTables((object)connection, app, new[] { identity, records, details });
+            rows = connection.Execute($"SELECT TOP 2 [Denumire], [CodFiscal] FROM [{identity}]");
             if ((bool)rows.EOF) throw new InvalidDataException("Completați datele firmei în Grafix.");
             fields = rows.Fields;
             var company = ReadText((object)fields, "Denumire");
             var cui = InvoiceReader.Fiscal(ReadText((object)fields, "CodFiscal"));
             rows.MoveNext();
-            if (!(bool)rows.EOF || company.Length == 0 || cui.Length == 0 || !cui.All(char.IsAsciiDigit) || cui.All(c => c == '0'))
-                throw new InvalidDataException("Baza trebuie să conțină o singură firmă, cu nume și CUI completate în Grafix.");
+            if (!(bool)rows.EOF)
+                throw new InvalidDataException("Baza trebuie să conțină datele unei singure firme.");
+            if (company.Length == 0 || cui.Length == 0 || !cui.All(char.IsAsciiDigit) || cui.All(c => c == '0'))
+                throw new InvalidDataException("Completați denumirea și un CUI valid în datele firmei din Grafix.");
             return new CompanyDatabase(app, path, company, cui, workgroup);
+        }
+        catch (COMException ex) when (ex.HResult == ProviderNotFound)
+        {
+            throw MissingJet(ex);
         }
         catch (COMException ex)
         {
-            throw new InvalidDataException("Baza nu poate fi verificată. Verificați accesul la fișier și grupul de lucru din Grafix.", ex);
+            throw new InvalidDataException("Windows nu poate citi baza MDB. Verificați accesul la fișier și grupul de lucru .mdw folosit în Grafix.", ex);
         }
         finally
         {
             Release(fields);
             Close(rows);
-            Release(tables);
-            Close(database);
-            Close(session);
-            Release(workspaces);
-            Release(engine);
+            Close(connection);
+        }
+    }
+
+    private static InvalidDataException MissingJet(Exception? cause = null) =>
+        new("Citirea MDB necesită componenta Jet pe 32 de biți din Windows. Folosiți instalarea x86 a Asistentului Grafix.", cause);
+
+    private static void RequireLocalTables(dynamic connection, string app, string[] required)
+    {
+        dynamic? schema = null, fields = null;
+        var types = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            schema = connection.OpenSchema(TableSchema);
+            fields = schema.Fields;
+            while (!(bool)schema.EOF)
+            {
+                var name = ReadText((object)fields, "TABLE_NAME");
+                if (required.Contains(name, StringComparer.OrdinalIgnoreCase))
+                    types[name] = ReadText((object)fields, "TABLE_TYPE");
+                schema.MoveNext();
+            }
+        }
+        finally
+        {
+            Release(fields);
+            Close(schema);
+        }
+        foreach (var table in required)
+        {
+            if (!types.TryGetValue(table, out var type))
+                throw new InvalidDataException($"Fișierul ales nu are structura unei baze de firmă {app}.");
+            if (!type.Equals("TABLE", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"Alegeți baza de date a firmei din {app}, cu tabelele ei locale.");
         }
     }
 

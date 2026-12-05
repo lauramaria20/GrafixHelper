@@ -489,7 +489,7 @@ public partial class MainWindow : Window
             if (!ConfigureGrafix()) return;
             path = workspace.Settings.GrafixPath(product);
             if (!GrafixShortcuts.IsAvailable(path))
-                throw new InvalidDataException($"Folosiți «Conectează Grafix» pentru a alege scurtătura {product}.");
+                throw new InvalidDataException($"Folosiți «Conectează Grafix» pentru a alege lansatorul {product}.");
         }
         Workspace.Open(path);
     });

@@ -23,21 +23,57 @@ internal static class GrafixShortcuts
 
     public static bool IsAvailable(string path) =>
         Path.IsPathFullyQualified(path) &&
-        Path.GetExtension(path).ToLowerInvariant() is ".lnk" or ".exe" &&
+        Path.GetExtension(path).ToLowerInvariant() is ".lnk" or ".exe" or ".mde" or ".accde" &&
         File.Exists(path);
 
-    public static Dictionary<string, string[]> Find()
+    public static Dictionary<string, string[]> Find() => Find(ShortcutFolders());
+
+    private static IEnumerable<string> ShortcutFolders()
     {
         var folders = new[] { Environment.SpecialFolder.DesktopDirectory, Environment.SpecialFolder.CommonDesktopDirectory,
             Environment.SpecialFolder.Programs, Environment.SpecialFolder.CommonPrograms };
-        return Find(folders.Select(folder => Environment.GetFolderPath(folder)));
+        return folders.Select(folder => Environment.GetFolderPath(folder));
     }
 
-    public static (string[] Folders, string? Workgroup) Installation(string path)
+    public static (string[] Folders, string? Workgroup) Installation(string app, string path,
+        IEnumerable<string>? shortcutFolders = null)
     {
         if (!IsAvailable(path)) return ([], null);
-        if (Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase))
-            return ([Path.GetDirectoryName(path)!], null);
+        path = Path.GetFullPath(path);
+        if (Path.GetExtension(path).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
+        {
+            var link = ReadInstallation(path);
+            return (link.Folders, link.Workgroup);
+        }
+
+        var folder = Path.GetDirectoryName(path)!;
+        if (!Path.GetExtension(path).Equals(".exe", StringComparison.OrdinalIgnoreCase))
+            return ([folder], null);
+
+        // Product shortcuts can supply a working directory or a frontend to a shared executable.
+        var access = IsAccess(path);
+        var installations = Find(shortcutFolders ?? ShortcutFolders())[app].Select(ReadInstallation)
+            .Where(link => link.Target != null &&
+                (path.Equals(link.Target, StringComparison.OrdinalIgnoreCase) ||
+                 (access && Path.GetExtension(link.Target).ToLowerInvariant() is ".mde" or ".accde")))
+            .Where(link => link.Folders.Length > 0).ToArray();
+        var groups = installations.Select(link => link.Workgroup).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var folders = installations.SelectMany(link => link.Folders);
+        if (!access)
+        {
+            var parent = Path.GetDirectoryName(folder);
+            folders = folders.Append(folder);
+            if (parent != null && Directory.Exists(Path.Combine(parent, app + "DB"))) folders = folders.Append(parent);
+        }
+        return (folders.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+            groups.Length == 1 ? groups[0] : null);
+    }
+
+    private static bool IsAccess(string? path) =>
+        string.Equals(Path.GetFileName(path), "MSACCESS.EXE", StringComparison.OrdinalIgnoreCase);
+
+    private static (string? Target, string[] Folders, string? Workgroup) ReadInstallation(string path)
+    {
         ShellLink? link = null;
         try
         {
@@ -59,14 +95,15 @@ internal static class GrafixShortcuts
             }
             var workingFolder = Resolve(working.ToString());
             var executable = Resolve(target.ToString(), workingFolder);
-            var access = string.Equals(Path.GetFileNameWithoutExtension(executable), "MSACCESS", StringComparison.OrdinalIgnoreCase);
-            var database = access ? Resolve(accessFile.Match(arguments.ToString()).Groups["path"].Value, workingFolder) : executable;
+            var frontend = Resolve(accessFile.Match(arguments.ToString()).Groups["path"].Value,
+                workingFolder ?? Path.GetDirectoryName(executable));
+            var database = frontend ?? (IsAccess(executable) ? null : executable);
             var folders = new[] { Path.GetDirectoryName(database), workingFolder }.OfType<string>()
                 .Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             var workgroup = Resolve(workgroupFile.Match(arguments.ToString()).Groups["path"].Value, workingFolder ?? folders.FirstOrDefault());
-            return (folders, workgroup);
+            return (executable, folders, workgroup);
         }
-        catch (Exception ex) when (ex is COMException or ArgumentException or IOException) { return ([], null); }
+        catch (Exception ex) when (ex is COMException or ArgumentException or IOException) { return (null, [], null); }
         finally { if (link != null) Marshal.ReleaseComObject(link); }
     }
 
