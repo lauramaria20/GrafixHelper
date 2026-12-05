@@ -91,6 +91,13 @@ class Workflows(unittest.TestCase):
             calls = [executor.submit(self.call, "gestix", "stock") for _ in range(12)]
             self.assertEqual([call.result() for call in calls], [[]] * 12)
 
+    def test_employee_start_cannot_overlap_finalized_payroll(self):
+        employee = {"id": "E-2", "name": "New hire", "starts": "2025-01-31", "gross": 1000}
+        self.assertIn("finalized payroll for 2025-01", self.call("salix", "employee", data=employee, expected=2))
+        employee["starts"] = "2025-02-01"
+        self.assertEqual(self.call("salix", "employee", data=employee), {"employee": "E-2"})
+        self.assertEqual(len(self.call("salix", "payslips", "--period", "2025-01")), 1)
+
     def test_stock_document_is_atomic_and_visible_after_import(self):
         sale = {"reference": "S-002", "day": "2025-02-01", "direction": "out", "warehouse": "Main", "partner": "Example",
                 "accounts": {"party": "ar", "sales": "sales", "inventory": "stock", "cost": "cost"},
