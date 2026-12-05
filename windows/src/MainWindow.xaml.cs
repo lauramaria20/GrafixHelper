@@ -84,9 +84,7 @@ public partial class MainWindow : Window
     void ShowIntakeView(bool documents)
     {
         showingDocuments = documents;
-        StatusText.Text = documents && intakeDatabase != null
-            ? "Adăugați fișierele pentru destinația aleasă."
-            : Ready;
+        StatusText.Text = documents ? DocumentStatus(current) : Ready;
         UpdateAvailability();
         if (documents && AddButton.IsEnabled) AddButton.Focus();
         if (!documents) DestinationApps.Focus();
@@ -191,6 +189,15 @@ public partial class MainWindow : Window
 
     void Fail(Exception ex) => MessageBox.Show(this, ex.Message, "Asistent Grafix", MessageBoxButton.OK, MessageBoxImage.Warning);
 
+    string DocumentStatus(Document? doc)
+    {
+        if (doc == null) return intakeDatabase != null ? "Adaugă fișierele pentru firma aleasă." : Ready;
+        if (doc.Confirmed) return $"{doc.Status}. Confirmarea este salvată în Istoric.";
+        if (Workspace.IsCurrent(doc))
+            return $"Fișa este pregătită. Urmează pașii din fișă în {Routes.Find(doc.Route).App}, apoi confirmă înregistrarea aici.";
+        return "Compară datele cu originalul, apoi pregătește documentul pentru Grafix.";
+    }
+
     void SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (refreshing) return;
@@ -198,7 +205,9 @@ public partial class MainWindow : Window
         {
             Commit();
             workspace.Save();
-            ShowDocument(Queue.SelectedItem as Document);
+            var selected = Queue.SelectedItem as Document;
+            StatusText.Text = DocumentStatus(selected);
+            ShowDocument(selected);
         }
         catch (Exception ex)
         {
@@ -438,7 +447,9 @@ public partial class MainWindow : Window
         if (confirm != MessageBoxResult.Yes) return;
         var path = workspace.Prepare(doc);
         Refresh(doc);
-        StatusText.Text = $"Fișa este pregătită. Urmează pașii din fișă în {Routes.Find(doc.Route).App}, apoi confirmă înregistrarea aici.";
+        StatusText.Text = DocumentStatus(doc);
+        OpenAppButton.BringIntoView();
+        OpenAppButton.Focus();
         Workspace.Open(path);
     });
 

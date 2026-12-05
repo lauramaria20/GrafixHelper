@@ -116,6 +116,8 @@ internal static class InteractionChecks
             Console.WriteLine("Passed light and dark layout rendering at 96, 120 and 144 DPI.");
             CheckConfirmation(window, second, workspace);
             Console.WriteLine("Passed canceling and saving the operator confirmation.");
+            CheckHandoffMessages(window, queue, first, second, workspace);
+            Console.WriteLine("Passed handoff messages for prepared, unprepared and confirmed documents.");
         }
         finally
         {
@@ -207,6 +209,19 @@ internal static class InteractionChecks
         Require(selected.Confirmed && !Named<FrameworkElement>(window, "Editor").IsEnabled &&
             new Workspace(workspace.Folder).Documents.Single(item => item.Id == selected.Id).GestixReference == "GESTIX-QA-001",
             "The confirmed reference or the editor's locked state was not saved.");
+    }
+
+    private static void CheckHandoffMessages(MainWindow window, ListBox queue, Document first, Document second, Workspace workspace)
+    {
+        var status = Named<TextBlock>(window, "StatusText");
+        queue.SelectedItem = first;
+        Require(status.Text.Contains("originalul", StringComparison.Ordinal), "The unprepared invoice did not show review guidance.");
+        workspace.Prepare(first);
+        queue.SelectedItem = second;
+        Require(status.Text.Contains("Confirmat în Gestix", StringComparison.Ordinal), "The confirmed invoice did not show its own status.");
+        queue.SelectedItem = first;
+        Require(status.Text.Contains("Fișa este pregătită", StringComparison.Ordinal) &&
+            status.Text.Contains("Gestix", StringComparison.Ordinal), "The prepared invoice did not show the correct handoff guidance.");
     }
 
     private static bool RaiseDrop(UIElement target, IDataObject data)
