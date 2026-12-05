@@ -64,7 +64,7 @@ static void CheckGrafixShortcuts(Workspace work)
     var marker = Path.Combine(install, "launched.txt");
     File.WriteAllText(access, "synthetic target");
     File.WriteAllText(frontEnd, "synthetic Access front end");
-    File.WriteAllText(Path.Combine(install, "launch-check.cmd"), "@echo %1>launched.txt\r\n");
+    File.WriteAllText(Path.Combine(install, "launch-check.cmd"), "@echo %1>launched.tmp\r\n@ren launched.tmp launched.txt\r\n");
 
     var shellType = Type.GetTypeFromProgID("WScript.Shell", throwOnError: true)!;
     var shell = Activator.CreateInstance(shellType)!;
