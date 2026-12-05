@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.IO;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -13,7 +14,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
-        var application = new App();
+        var application = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         application.InitializeComponent();
         var apply = typeof(App).Assembly.GetType("GrafixHelper.Appearance", throwOnError: true)!
             .GetMethod("Apply", BindingFlags.Public | BindingFlags.Static)!;
@@ -56,6 +57,46 @@ internal static class Program
         {
             window.Close();
         }
+        VerifyRouteAccessibility();
+    }
+
+    private static void VerifyRouteAccessibility()
+    {
+        using var scratch = new TempWorkspace();
+        var window = new MainWindow(new Workspace(scratch.Folder))
+        {
+            Left = -10000,
+            Top = -10000,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+        };
+        window.Show();
+        try
+        {
+            var applications = (ListBox)window.FindName("DestinationApps");
+            var routes = (ListBox)window.FindName("DestinationRoutes");
+            foreach (string product in Routes.Applications)
+            {
+                applications.SelectedItem = product;
+                Layout(window);
+                var names = new ListBoxAutomationPeer(routes).GetChildren().Select(peer => peer.GetName()).ToArray();
+                var expected = Routes.IntakeFor(product).Select(route => route.Label);
+                if (!names.SequenceEqual(expected))
+                    throw new InvalidOperationException($"{product} exposes incorrect route names: {string.Join(" | ", names)}");
+            }
+            Console.WriteLine("Passed route accessibility names for all four applications.");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private sealed class TempWorkspace : IDisposable
+    {
+        private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("grafix-a11y-");
+        public string Folder => directory.FullName;
+        public void Dispose() => directory.Delete(recursive: true);
     }
 
     private static void VerifyControls(ComboBox choices, ComboBox editable, DatePicker date, ListBox list, string theme)

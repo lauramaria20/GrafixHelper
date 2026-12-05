@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -114,7 +115,9 @@ sealed class SettingsWindow : HelperDialog
     static ComboBox AddChoice(Panel panel, string label, string[] options, string value)
     {
         var choice = new ComboBox { ItemsSource = options, SelectedItem = options.Contains(value) ? value : options[0] };
-        panel.Children.Add(new Label { Content = label, Target = choice });
+        var caption = new Label { Content = label, Target = choice };
+        AutomationProperties.SetLabeledBy(choice, caption);
+        panel.Children.Add(caption);
         panel.Children.Add(choice);
         return choice;
     }
