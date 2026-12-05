@@ -75,7 +75,7 @@ Charges use `(cost − residual) / life` with rounding on the cumulative amount 
 
 | Action | Input | Effect |
 | --- | --- | --- |
-| `employee` | `id`, `name`, `starts`, monthly `gross` | Adds a personnel record with the pay terms used by the reference model. |
+| `employee` | `id`, `name`, `starts`, monthly `gross` | Adds a personnel record with the pay terms used by the reference model. The start month must follow any finalized payroll. |
 | `payroll` | `period`, `employees` time inputs, `rates`, `accounts` | Calculates and stores each payslip and stages one payroll note. One result is stored per month. |
 | `payslips` | `period` and optional `employee` ID | Reports the stored gross, contribution, tax, net, advance, payable and employer totals, along with the inputs used for that person. |
 

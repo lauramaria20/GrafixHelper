@@ -22,8 +22,14 @@ class Payslip(NamedTuple):
 
 def employee(db, data):
     identifier = label(data["id"])
+    starts = calendar_day(data["starts"])
+    finalized = db.execute(
+        "SELECT period FROM payroll_run WHERE period >= ? ORDER BY period LIMIT 1", (starts[:7],)
+    ).fetchone()
+    if finalized:
+        raise ValueError(f"The start date overlaps finalized payroll for {finalized['period']}.")
     db.execute("INSERT INTO employee VALUES (?, ?, ?, ?)",
-               (identifier, label(data["name"]), calendar_day(data["starts"]), scaled(data["gross"], 100, 1)))
+               (identifier, label(data["name"]), starts, scaled(data["gross"], 100, 1)))
     return {"employee": identifier}
 
 
