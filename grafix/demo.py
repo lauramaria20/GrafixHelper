@@ -19,7 +19,9 @@ SALIX_ACCOUNTS = {"wages": "wages", "payable": "pay", "contributions": "contrib"
 
 def run(db, data):
     period = "2025-01"
-    if db.execute("SELECT 1 FROM account LIMIT 1").fetchone():
+    # All other business records depend on at least one of these tables.
+    if db.execute("""SELECT 1 WHERE EXISTS (SELECT 1 FROM account)
+        OR EXISTS (SELECT 1 FROM employee) OR EXISTS (SELECT 1 FROM locked_period)""").fetchone():
         raise ValueError("Choose a fresh database for the demo.")
     contix.accounts(db, {"accounts": [{"code": code, "name": name} for code, name in ACCOUNT_NAMES.items()]})
     contix.entry(db, {"reference": "OPEN", "day": "2024-12-31", "lines": [

@@ -14,10 +14,12 @@ def open_workspace(path):
     db.row_factory = sqlite3.Row
     try:
         db.execute("PRAGMA foreign_keys = ON")
-        application_id = db.execute("PRAGMA application_id").fetchone()[0]
+        application_id, has_schema = db.execute(
+            "SELECT application_id, EXISTS (SELECT 1 FROM sqlite_schema) FROM pragma_application_id"
+        ).fetchone()
         if application_id == APPLICATION_ID:
             return db
-        if application_id or db.execute("SELECT 1 FROM sqlite_schema LIMIT 1").fetchone():
+        if application_id or has_schema:
             raise ValueError("Choose a new database or an existing Grafix reference database.")
         schema = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
         db.executescript(f"BEGIN IMMEDIATE;\n{schema}\nPRAGMA application_id = {APPLICATION_ID};\nCOMMIT;")
@@ -46,6 +48,10 @@ def label(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Expected a nonempty text value.")
     return value.strip()
+
+
+def optional_label(value):
+    return None if value is None else label(value)
 
 
 def calendar_day(value):

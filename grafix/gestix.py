@@ -1,7 +1,7 @@
 """Gestix-style warehouse movements and accounting notes."""
 
 from . import contix
-from .common import calendar_day, entries, label, records, rounded_ratio, scaled
+from .common import calendar_day, entries, label, optional_label, records, rounded_ratio, scaled
 
 
 def movement(db, data):
@@ -54,7 +54,7 @@ def movement(db, data):
 
 
 def stock(db, data):
-    warehouse = data.get("warehouse")
+    warehouse = optional_label(data.get("warehouse"))
     return records(db, """SELECT warehouse, item, units AS quantity_thousandths, cents FROM stock
         WHERE (? IS NULL OR warehouse = ?) ORDER BY warehouse, item""", (warehouse, warehouse))
 
@@ -68,7 +68,7 @@ def documents(db, data):
 
 
 def balances(db, data):
-    partner = data.get("partner")
+    partner = optional_label(data.get("partner"))
     return records(db, """WITH totals AS (
         SELECT reference AS document, SUM(net_cents + vat_cents) AS billed_cents FROM stock_line GROUP BY reference
     ), payments AS (

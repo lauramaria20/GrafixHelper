@@ -2,7 +2,7 @@
 
 Run these commands from the project folder. Supply a new `.sqlite3` path or a database created by this code with `--db`. Each database represents one company. Application actions use a single transaction. An invalid input, missing account or rejected document rolls back the operation. Reports return JSON. Money inputs are decimal amounts with up to two places and report amounts ending in `_cents` are integer cents. Stock quantities have up to three places, so an output of `6000` thousandths represents six units. Dates use `YYYY-MM-DD` and periods use `YYYY-MM`.
 
-Any command can read a JSON object through `--input path.json` or via standard input with `--input -`. The `--period` flag can supply the `period` field when no payload file is needed. The example output and test fixtures are synthetic.
+Any command can read a JSON object through `--input path.json` or via standard input with `--input -`. Both accept UTF-8 with an optional byte order mark. The `--period` flag can supply the `period` field when no payload file is needed. The example output and test fixtures are synthetic.
 
 ## Contix
 

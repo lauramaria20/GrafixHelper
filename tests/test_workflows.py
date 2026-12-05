@@ -1,5 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -40,6 +42,54 @@ class Workflows(unittest.TestCase):
         self.assertEqual(next(row["opening_cents"] for row in balance if row["code"] == "cash"), 1000000)
         self.assertEqual(self.call("contix", "pending", "--period", "2025-01"), [])
         self.assertEqual(self.call("contix", "import", "--period", "2025-01", data={"origin": "Gestix"})["imported"], 0)
+
+    def test_report_filters_normalize_optional_labels(self):
+        cases = [
+            (("gestix", "stock"), "warehouse", "Main"),
+            (("gestix", "balances"), "partner", "Supplier A"),
+            (("salix", "payslips", "--period", "2025-01"), "employee", "E-1"),
+        ]
+        for command, field, value in cases:
+            with self.subTest(field=field):
+                matches = self.call(*command, data={field: value})
+                self.assertEqual(len(matches), 1)
+                self.assertEqual(self.call(*command, data={field: f" {value} "}), matches)
+                self.assertEqual(self.call(*command, data={field: None}), self.call(*command))
+                self.assertIn("nonempty text", self.call(*command, data={field: []}, expected=2))
+
+    def test_demo_rejects_workspaces_with_only_locks_or_employees(self):
+        self.db = Path(self.directory.name) / "locked.sqlite3"
+        self.call("contix", "lock", "--period", "2025-02")
+        self.assertIn("fresh database", self.call("demo", expected=2))
+        with closing(sqlite3.connect(self.db)) as connection:
+            self.assertEqual(connection.execute("SELECT period FROM locked_period").fetchall(), [("2025-02",)])
+            self.assertEqual(connection.execute("SELECT count(*) FROM account").fetchone()[0], 0)
+
+        self.db = Path(self.directory.name) / "staff.sqlite3"
+        self.call("salix", "employee", data={"id": "LOCAL", "name": "Local", "starts": "2025-01-01", "gross": 100})
+        self.assertIn("fresh database", self.call("demo", expected=2))
+        with closing(sqlite3.connect(self.db)) as connection:
+            self.assertEqual(connection.execute("SELECT id FROM employee").fetchall(), [("LOCAL",)])
+            self.assertEqual(connection.execute("SELECT count(*) FROM account").fetchone()[0], 0)
+
+    def test_utf8_json_stdin_with_and_without_bom(self):
+        for index, encoding in enumerate(("utf-8", "utf-8-sig")):
+            with self.subTest(encoding=encoding):
+                code = f"utf8-{index}"
+                name = "Ștefan Țenea"
+                payload = json.dumps({"accounts": [{"code": code, "name": name}]}, ensure_ascii=False)
+                args = [sys.executable, "-m", "grafix", "--db", str(self.db), "contix", "accounts", "--input", "-"]
+                result = subprocess.run(args, cwd=ROOT, input=payload.encode(encoding), capture_output=True,
+                                        env={**os.environ, "PYTHONIOENCODING": "cp1252"}, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                balance = self.call("contix", "balance", "--period", "2025-01")
+                self.assertEqual(next(row["name"] for row in balance if row["code"] == code), name)
+
+    def test_concurrent_first_open(self):
+        self.db = Path(self.directory.name) / "concurrent.sqlite3"
+        with ThreadPoolExecutor(max_workers=12) as executor:
+            calls = [executor.submit(self.call, "gestix", "stock") for _ in range(12)]
+            self.assertEqual([call.result() for call in calls], [[]] * 12)
 
     def test_stock_document_is_atomic_and_visible_after_import(self):
         sale = {"reference": "S-002", "day": "2025-02-01", "direction": "out", "warehouse": "Main", "partner": "Example",

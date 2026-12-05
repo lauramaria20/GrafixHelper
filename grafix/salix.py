@@ -4,7 +4,7 @@ import json
 from typing import NamedTuple
 
 from . import contix
-from .common import calendar_day, entries, label, month, month_end, records, rounded_ratio, scaled
+from .common import calendar_day, entries, label, month, month_end, optional_label, records, rounded_ratio, scaled
 
 
 class Payslip(NamedTuple):
@@ -90,7 +90,7 @@ def payroll(db, data):
 
 
 def payslips(db, data):
-    employee_id = data.get("employee")
+    employee_id = optional_label(data.get("employee"))
     return records(db, """SELECT p.*, e.name FROM payslip p JOIN employee e ON e.id = p.employee_id
         WHERE period = ? AND (? IS NULL OR employee_id = ?) ORDER BY employee_id""",
         (month(data["period"]), employee_id, employee_id))
