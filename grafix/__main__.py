@@ -39,7 +39,8 @@ def main():
         source = getattr(args, "input", None)
         data = {}
         if source:
-            payload = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8-sig")
+            raw = sys.stdin.buffer.read() if source == "-" else Path(source).read_bytes()
+            payload = raw.decode("utf-8-sig")
             data = json.loads(payload, parse_float=Decimal)
         if not isinstance(data, dict):
             raise ValueError("Provide a JSON object as input.")
