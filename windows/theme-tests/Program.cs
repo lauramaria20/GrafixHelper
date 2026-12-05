@@ -60,6 +60,7 @@ internal static class Program
         }
         VerifyRouteAccessibility();
         VerifyHistory(apply);
+        InteractionChecks.Run(preferences => apply.Invoke(null, new object[] { preferences }));
     }
 
     private static void VerifyHistory(MethodInfo apply)

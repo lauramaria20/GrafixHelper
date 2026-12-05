@@ -11,6 +11,7 @@ namespace GrafixHelper;
 public partial class MainWindow : Window
 {
     readonly Workspace workspace;
+    readonly Func<CompanyDatabase, CompanyDatabase> verifyDatabase;
     readonly Dictionary<string, Task<(CompanyDatabase[] Companies, int Unverified)>> discoveries = new();
     Document? current;
     EntryRoute? intake;
@@ -24,9 +25,14 @@ public partial class MainWindow : Window
     bool Busy => adding || reading != null;
     const string Ready = "Alegeți aplicația, ecranul și firma înainte de a adăuga fișiere.";
 
-    public MainWindow(Workspace workspace)
+    public MainWindow(Workspace workspace) : this(workspace, CompanyDatabases.Verify)
+    {
+    }
+
+    internal MainWindow(Workspace workspace, Func<CompanyDatabase, CompanyDatabase> verifyDatabase)
     {
         this.workspace = workspace;
+        this.verifyDatabase = verifyDatabase;
         InitializeComponent();
         Appearance.Apply(workspace.Settings);
         TargetApp.ItemsSource = Routes.Applications;
@@ -294,7 +300,7 @@ public partial class MainWindow : Window
         var errors = new List<string>();
         try
         {
-            try { target = await Task.Run(() => CompanyDatabases.Verify(target)); }
+            try { target = await Task.Run(() => verifyDatabase(target)); }
             catch
             {
                 intakeDatabase = null;
@@ -530,7 +536,7 @@ public partial class MainWindow : Window
             adding = true;
             UpdateAvailability();
             StatusText.Text = "Se confirmă baza de date…";
-            var validated = await Task.Run(() => CompanyDatabases.Verify(candidate));
+            var validated = await Task.Run(() => verifyDatabase(candidate));
             var previous = workspace.Settings;
             workspace.Settings = previous with
             {

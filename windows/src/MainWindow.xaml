@@ -73,6 +73,7 @@
           <TextBlock DockPanel.Dock="Bottom" Text="După alegerea destinației, trageți aici fișierele." TextWrapping="Wrap"
                      Foreground="{DynamicResource Muted}" FontSize="12" Margin="3,9,0,0"/>
           <ListBox x:Name="Queue" SelectionChanged="SelectionChanged" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                   TextSearch.TextPath="DisplayName"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemTemplate>
               <DataTemplate>

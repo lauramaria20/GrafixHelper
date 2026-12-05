@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../src/GrafixHelper.csproj"/>
+    <None Include="../tests/Factura-demo.xml" Link="Factura-demo.xml" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 </Project>
