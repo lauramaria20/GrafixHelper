@@ -43,6 +43,7 @@ public sealed class Document
     public string Name { get; set; } = "";
     public string Extension { get; set; } = "";
     public string Hash { get; set; } = "";
+    public Guid? SourceGroupId { get; set; }
     public bool SharedSource { get; set; }
     public string? XmlHash { get; set; }
     public int SourceIndex { get; set; } = 1;
@@ -64,6 +65,12 @@ public sealed class Document
     public string ContixReference { get; set; } = "";
     public string TargetReference { get; set; } = "";
     public ObservableCollection<EntryField> Fields { get; set; } = [];
+    // Older workspaces did not allow the same hash in multiple uploads.
+    internal bool SameUpload(Document other) => SourceGroupId == other.SourceGroupId && Hash == other.Hash;
+    internal bool MatchesTarget(Document other) =>
+        TargetDatabase == null || other.TargetDatabase == null || TargetDatabase.SameFile(other.TargetDatabase);
+    internal bool MatchesDestination(Document other) => Route == other.Route && MatchesTarget(other);
+
     [System.Text.Json.Serialization.JsonIgnore]
     public string DisplayName => SourceCount > 1 ? $"{Name} · {SourceIndex}/{SourceCount}" : Name;
     [System.Text.Json.Serialization.JsonIgnore]
@@ -217,13 +224,16 @@ public static class InvoiceReader
         {
             var location = doc.SourceLocation.Trim();
             if (location.Length == 0) yield return "Precizați paginile sau locul documentului în sursă.";
-            else if (inbox.Any(other => other.Id != doc.Id && other.Hash == doc.Hash &&
+            else if (inbox.Any(other => other.Id != doc.Id && doc.SameUpload(other) &&
                 other.SourceLocation.Trim().Equals(location, StringComparison.OrdinalIgnoreCase)))
                 yield return "Mai multe documente indică aceeași zonă. Precizați zona fiecărui document.";
         }
         var route = Routes.Find(doc.Route);
         if (doc.TargetDatabase is { } target && (target.App != route.App || target.Cui != Fiscal(doc.CompanyId)))
             yield return "Destinația documentului diferă de firma sau aplicația confirmată.";
+        if (doc.Hash.Length > 0 && inbox.Any(other => other.Id != doc.Id && other.Hash == doc.Hash &&
+            !doc.SameUpload(other) && doc.MatchesDestination(other)))
+            yield return "Fișierul se află deja în dosar pentru această destinație.";
         if (!route.Invoice)
         {
             foreach (var name in route.Required)
@@ -253,6 +263,7 @@ public static class InvoiceReader
                 yield return $"Poziția {i + 1} necesită articolul Gestix și cantitatea primită.";
         }
         var id = Identity(doc);
-        if (id is not null && inbox.Any(x => x.Id != doc.Id && Identity(x) == id)) yield return "Factura apare deja în lista locală pentru această firmă.";
+        if (id is not null && inbox.Any(other => other.Id != doc.Id && doc.MatchesTarget(other) && Identity(other) == id))
+            yield return "Factura apare deja în lista locală pentru această firmă.";
     }
 }

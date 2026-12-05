@@ -194,11 +194,10 @@ public sealed class Workspace
         if (destination?.NativeSource == true && (IsScan(extension) || extension is ".tif" or ".tiff"))
             throw new InvalidDataException("Această opțiune cere fișierul de import Grafix. Pentru poze sau PDF alegeți ecranul de introducere.");
         var digest = InvoiceReader.Hash(bytes);
-        if (Documents.Any(d => d.Hash == digest)) throw new InvalidDataException("Fișierul se află deja în dosar.");
         var doc = new Document
         {
             Extension = extension, Name = Path.GetFileName(path), Hash = digest,
-            SharedSource = true, IntakeSessionId = sessionId,
+            SharedSource = true, IntakeSessionId = sessionId, SourceGroupId = Guid.NewGuid(),
             Company = target?.Company ?? Settings.Company, CompanyId = target?.Cui ?? Settings.CompanyId,
             TargetDatabase = target,
             Warehouse = target == null ? Settings.Warehouse : "",
@@ -248,6 +247,8 @@ public sealed class Workspace
             doc.Information = "Fișier păstrat pentru această destinație. Completați datele care se pot verifica în original.";
         if (target != null && added.Any(item => InvoiceReader.Fiscal(item.Invoice.BuyerId) is { Length: > 0 } buyer && buyer != target.Cui))
             throw new InvalidDataException($"CUI-ul cumpărătorului din XML nu corespunde destinației {target.Display}.");
+        if (Documents.Any(existing => existing.Hash == digest && doc.MatchesDestination(existing)))
+            throw new InvalidDataException("Fișierul se află deja în dosar pentru această destinație.");
         StoreShared(doc, bytes);
         Documents.InsertRange(0, added);
         try { Save(); }
@@ -258,7 +259,7 @@ public sealed class Workspace
     static Document Child(Document source, int index, int count) => new()
     {
         Extension = source.Extension, Name = source.Name, Hash = source.Hash, SharedSource = true,
-        IntakeSessionId = source.IntakeSessionId,
+        IntakeSessionId = source.IntakeSessionId, SourceGroupId = source.SourceGroupId,
         SourceIndex = index, SourceCount = count, Company = source.Company, CompanyId = source.CompanyId,
         Warehouse = source.Warehouse, Route = source.Route, TargetDatabase = source.TargetDatabase
     };
@@ -296,7 +297,7 @@ public sealed class Workspace
     public Document Split(Document source)
     {
         if (!IsAiFile(source.Extension)) throw new InvalidDataException("Separarea manuală este disponibilă pentru PDF, imagini, foi de calcul și text.");
-        var group = Documents.Where(doc => doc.Hash == source.Hash).ToArray();
+        var group = Documents.Where(source.SameUpload).ToArray();
         if (group.Length == 0 || group.Length >= 40 || group.Any(doc => doc.Confirmed || doc.ExportPath != null))
             throw new InvalidDataException("Separarea este disponibilă înainte de pregătirea documentelor.");
         var extra = Child(source, group.Length + 1, group.Length + 1);
