@@ -5,6 +5,12 @@ using System.Text;
 using System.Text.Json;
 using GrafixHelper;
 
+if (args is ["--live-ai"])
+{
+    Environment.ExitCode = await LiveAiChecks.Run();
+    return;
+}
+
 if (OperatingSystem.IsWindows() && args is ["--database-probe", var app, var database, var group])
 {
     var company = CompanyDatabases.Read(app, database, group);
