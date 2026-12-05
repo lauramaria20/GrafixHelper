@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Invoice.cs" Link="Invoice.cs"/>
+    <Compile Include="../src/Routes.cs" Link="Routes.cs"/>
+    <Compile Include="../src/Workspace.cs" Link="Workspace.cs"/>
+    <Compile Include="../src/OpenAiReader.cs" Link="OpenAiReader.cs"/>
+    <Compile Include="../src/GrafixShortcuts.cs" Link="GrafixShortcuts.cs"/>
+    <Compile Include="../src/CompanyDatabases.cs" Link="CompanyDatabases.cs"/>
+    <None Include="Factura-demo.xml" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>
