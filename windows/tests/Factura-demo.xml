@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:b="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
+         xmlns:a="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2">
+  <b:ID>LAB-FACT-001</b:ID><b:IssueDate>2025-02-03</b:IssueDate><b:DueDate>2025-02-28</b:DueDate>
+  <b:InvoiceTypeCode>380</b:InvoiceTypeCode><b:DocumentCurrencyCode>RON</b:DocumentCurrencyCode>
+  <a:AccountingSupplierParty><a:Party>
+    <a:PartyTaxScheme><b:CompanyID>RO980000024</b:CompanyID></a:PartyTaxScheme>
+    <a:PartyLegalEntity><b:RegistrationName>Furnizor demonstrativ</b:RegistrationName></a:PartyLegalEntity>
+  </a:Party></a:AccountingSupplierParty>
+  <a:AccountingCustomerParty><a:Party>
+    <a:PartyLegalEntity><b:CompanyID>980000016</b:CompanyID></a:PartyLegalEntity>
+  </a:Party></a:AccountingCustomerParty>
+  <a:TaxTotal><b:TaxAmount currencyID="RON">19.00</b:TaxAmount></a:TaxTotal>
+  <a:LegalMonetaryTotal>
+    <b:TaxExclusiveAmount currencyID="RON">100.00</b:TaxExclusiveAmount>
+    <b:TaxInclusiveAmount currencyID="RON">119.00</b:TaxInclusiveAmount>
+  </a:LegalMonetaryTotal>
+  <a:InvoiceLine><b:ID>1</b:ID><b:InvoicedQuantity unitCode="KGM">2.5</b:InvoicedQuantity>
+    <b:LineExtensionAmount currencyID="RON">100.00</b:LineExtensionAmount>
+    <a:Item><b:Name>Făină demonstrativă</b:Name><a:ClassifiedTaxCategory><b:Percent>19</b:Percent></a:ClassifiedTaxCategory></a:Item>
+    <a:Price><b:PriceAmount currencyID="RON">80.00</b:PriceAmount><b:BaseQuantity unitCode="KGM">2</b:BaseQuantity></a:Price>
+  </a:InvoiceLine>
+</Invoice>

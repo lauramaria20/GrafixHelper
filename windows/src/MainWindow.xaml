@@ -1,0 +1,213 @@
+<Window x:Class="GrafixHelper.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Asistent Grafix" Icon="Assets/AsistentGrafix.ico" Width="1190" Height="790" MinWidth="920" MinHeight="590"
+ Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" Language="ro-RO"
+ WindowStartupLocation="CenterScreen" Closing="WindowClosing" AllowDrop="True" Drop="DropFiles">
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="0,0,0,1" Padding="25,15">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="Conectează Grafix" Click="ConnectGrafix" Margin="0,0,10,0"/>
+          <Button Content="Istoric" Click="OpenHistory" Margin="0,0,10,0"/>
+          <Button Content="Setări" Click="OpenSettings" Margin="0,0,10,0"/>
+          <Button x:Name="AddButton" Style="{StaticResource PrimaryButton}" Content="+  Adaugă documente" Click="PickFiles" IsEnabled="False"/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Asistent Grafix" FontSize="26" FontWeight="SemiBold"/>
+          <DockPanel x:Name="DestinationSummary" Margin="0,6,12,0" Visibility="Collapsed">
+            <Button Content="Schimbă destinația" Click="ChangeDestination" DockPanel.Dock="Left" Margin="0,0,10,0"/>
+            <TextBlock x:Name="ConfirmedDestination" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="DestinationView" Grid.Row="1" Margin="20,18,20,15" Padding="20"
+            Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+          <TextBlock Text="Unde doriți să introduceți documentele?" FontSize="24" FontWeight="SemiBold"/>
+          <ListBox x:Name="DestinationApps" SelectionChanged="DestinationAppChanged" Margin="0,12,0,16"
+                   AutomationProperties.Name="Aplicație Grafix" HorizontalContentAlignment="Stretch">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" TextAlignment="Center" Padding="8" FontWeight="SemiBold"/></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="4*"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="Zone disponibile" Style="{StaticResource Section}"/>
+              <ListBox x:Name="DestinationRoutes" SelectionChanged="DestinationRouteChanged" MaxHeight="270"
+                       AutomationProperties.Name="Zonă Grafix" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemTemplate>
+                  <DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap" Padding="5"/></DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Date pentru zona aleasă" Style="{StaticResource Section}"/>
+              <TextBlock x:Name="DestinationFields" TextWrapping="Wrap"/>
+              <TextBlock x:Name="DestinationPath" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,14,0,4"/>
+              <TextBlock x:Name="DestinationInstructions" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+            </StackPanel>
+          </Grid>
+          <WrapPanel Margin="0,18,0,0">
+            <Button x:Name="CompanyButton" Content="Alege firma și baza…" Click="ChooseCompany" Margin="0,0,10,0"/>
+            <TextBlock x:Name="IntakeCompany" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </WrapPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Grid x:Name="DocumentsView" Grid.Row="1" Margin="20,18,20,15" Visibility="Collapsed">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="245"/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9" Padding="13">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Documente" Style="{StaticResource Section}" Margin="3,1,0,11"/>
+          <TextBlock DockPanel.Dock="Bottom" Text="După alegerea destinației, trageți aici fișierele." TextWrapping="Wrap"
+                     Foreground="{DynamicResource Muted}" FontSize="12" Margin="3,9,0,0"/>
+          <ListBox x:Name="Queue" SelectionChanged="SelectionChanged" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Margin="5,7">
+                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                  <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <Border x:Name="Empty" Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="26">
+          <TextBlock Text="Pregătiți documentele pentru Grafix" FontSize="26" FontWeight="SemiBold" TextAlignment="Center"/>
+          <TextBlock Text="Selectați fișierele sau trageți-le în fereastră." TextAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource Muted}" Margin="0,8,0,20"/>
+          <Button Content="Alege fișiere" Click="PickFiles" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center"
+                  IsEnabled="{Binding IsEnabled, ElementName=AddButton}"/>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="Detail" Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1"
+              CornerRadius="9" Visibility="Collapsed">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="Form" Margin="19">
+            <DockPanel>
+              <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button x:Name="ReadButton" Content="Citește cu AI" Click="ReadWithAi" Margin="0,0,8,0"/>
+                <Button Content="Deschide originalul" Click="OpenOriginal"/>
+              </StackPanel>
+              <TextBlock Text="{Binding DisplayName}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+            </DockPanel>
+            <TextBlock Text="{Binding Information}" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,4,0,12"/>
+            <Border x:Name="Preview" Visibility="Collapsed" Background="{DynamicResource SubtleSurface}" CornerRadius="6" Margin="0,0,0,15" Padding="8">
+              <Image x:Name="Photo" Height="125" Stretch="Uniform"/>
+            </Border>
+            <StackPanel x:Name="Editor">
+            <TextBlock Text="Destinație" Style="{StaticResource Section}"/>
+            <UniformGrid Columns="3">
+              <StackPanel Style="{StaticResource Field}"><Label Content="Aplicație" Target="{Binding ElementName=TargetApp}" Padding="0"/>
+                <ComboBox x:Name="TargetApp" SelectionChanged="AppChanged"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><Label Content="Operațiune" Target="{Binding ElementName=Route}" Padding="0"/>
+                <ComboBox x:Name="Route" DisplayMemberPath="Label" SelectionChanged="RouteChanged"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><Label Content="Firma" Target="{Binding ElementName=Company}" Padding="0"/>
+                <TextBox x:Name="Company" Text="{Binding Company, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="CUI firmă"/>
+                <TextBox x:Name="CompanyCui" Text="{Binding CompanyId, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="CUI firmă"/></StackPanel>
+              <StackPanel x:Name="WarehouseFields" Style="{StaticResource Field}"><TextBlock Text="Gestiune"/>
+                <TextBox Text="{Binding Warehouse, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Gestiune"/></StackPanel>
+              <StackPanel x:Name="ReceiptFields" Style="{StaticResource Field}"><TextBlock Text="Data recepției"/>
+                <DatePicker SelectedDate="{Binding ReceiptDate}" AutomationProperties.Name="Data recepției"/></StackPanel>
+              <StackPanel x:Name="SourceFields" Style="{StaticResource Field}"><TextBlock Text="Pagini, rânduri sau zonă"/>
+                <TextBox Text="{Binding SourceLocation}" AutomationProperties.Name="Pagini, rânduri sau zonă"/></StackPanel>
+            </UniformGrid>
+            <TextBlock x:Name="DocumentDatabase" TextWrapping="Wrap" Margin="0,0,0,7"
+                       Foreground="{DynamicResource Muted}"/>
+            <TextBlock x:Name="RouteHelp" TextWrapping="Wrap" Margin="0,0,0,7"
+                       Foreground="{DynamicResource Muted}"/>
+            <Separator Margin="0,5,0,12"/>
+            <StackPanel x:Name="InvoiceFields">
+            <TextBlock Text="Datele facturii" Style="{StaticResource Section}"/>
+            <UniformGrid Columns="3">
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Furnizor"/><TextBox Text="{Binding Invoice.Supplier}" AutomationProperties.Name="Furnizor"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="CUI furnizor"/><TextBox Text="{Binding Invoice.SupplierId}" AutomationProperties.Name="CUI furnizor"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="CUI cumpărător din sursă"/><TextBox Text="{Binding Invoice.BuyerId}" AutomationProperties.Name="CUI cumpărător din sursă" IsReadOnly="True"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Număr factură"/><TextBox Text="{Binding Invoice.Number}" AutomationProperties.Name="Număr factură"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Data facturii"/><DatePicker SelectedDate="{Binding Invoice.Date}" AutomationProperties.Name="Data facturii"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Scadență"/><DatePicker SelectedDate="{Binding Invoice.Due}" AutomationProperties.Name="Scadență"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Bază"/><TextBox Text="{Binding Invoice.Net, TargetNullValue='', ValidatesOnExceptions=True}" AutomationProperties.Name="Bază"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="TVA"/><TextBox Text="{Binding Invoice.Vat, TargetNullValue='', ValidatesOnExceptions=True}" AutomationProperties.Name="TVA"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Total"/><TextBox Text="{Binding Invoice.Gross, TargetNullValue='', ValidatesOnExceptions=True}" AutomationProperties.Name="Total"/></StackPanel>
+              <StackPanel Style="{StaticResource Field}"><TextBlock Text="Monedă"/><TextBox Text="{Binding Invoice.Currency}" AutomationProperties.Name="Monedă"/></StackPanel>
+            </UniformGrid>
+            <DockPanel Margin="0,8,0,7">
+              <Button DockPanel.Dock="Right" Content="+ Adaugă poziție" Click="AddLine"/>
+              <TextBlock Text="Poziții pe factură" Style="{StaticResource Section}" VerticalAlignment="Center" Margin="0"/>
+            </DockPanel>
+            <TextBlock Text="Pentru recepție, completați articolul din Gestix și cantitatea primită." TextWrapping="Wrap"
+                       Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,0,0,7"/>
+            <DataGrid x:Name="Lines" ItemsSource="{Binding Invoice.Lines}" AutoGenerateColumns="False" CanUserAddRows="False"
+                      CanUserDeleteRows="True" MinHeight="105" MaxHeight="300" RowHeight="29" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" BorderBrush="{DynamicResource Outline}" Background="{DynamicResource Surface}">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Descriere" Width="2*" MinWidth="110" Binding="{Binding Name}"/>
+                <DataGridTextColumn Header="Articol Gestix" Width="1.4*" MinWidth="100" Binding="{Binding Item}"/>
+                <DataGridTextColumn Header="UM" Width="52" Binding="{Binding Unit}"/>
+                <DataGridTextColumn Header="Facturat" Width="66" Binding="{Binding Quantity, TargetNullValue=''}"/>
+                <DataGridTextColumn Header="Primit" Width="58" Binding="{Binding Received, TargetNullValue=''}"/>
+                <DataGridTextColumn Header="Preț unitar" Width="75" Binding="{Binding Price, TargetNullValue=''}"/>
+                <DataGridTextColumn Header="TVA %" Width="53" Binding="{Binding VatRate, TargetNullValue=''}"/>
+                <DataGridTextColumn Header="Bază" Width="65" Binding="{Binding Net, TargetNullValue=''}"/>
+                <DataGridTextColumn Header="Sursă" Width="1*" MinWidth="75" IsReadOnly="True" Binding="{Binding Source}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            </StackPanel>
+            <StackPanel x:Name="GuidedFields" Visibility="Collapsed">
+              <TextBlock Text="Date pentru ecranul Grafix" Style="{StaticResource Section}"/>
+              <DataGrid x:Name="GuidedGrid" ItemsSource="{Binding Fields}" AutoGenerateColumns="False" CanUserAddRows="False"
+                        MinHeight="115" MaxHeight="310" RowHeight="29" HeadersVisibility="Column">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Câmp" Width="1*" Binding="{Binding Name}"/>
+                  <DataGridTextColumn Header="Valoare" Width="2*" Binding="{Binding Value}"/>
+                  <DataGridTextColumn Header="Sursă" Width="1*" Binding="{Binding Source}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <Button Content="+ Adaugă câmp" Click="AddField" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+            </StackPanel>
+            </StackPanel>
+            <WrapPanel Margin="0,16,0,0">
+              <Button Content="Deschide lotul pregătit" Click="OpenPrepared" Margin="0,0,8,6"/>
+              <Button x:Name="OpenAppButton" Content="Deschide Gestix" Click="OpenTargetApp" Margin="0,0,8,6"/>
+              <Button x:Name="SplitButton" Content="Adaugă document din același fișier" Click="SplitDocument" Margin="0,0,8,6"/>
+              <Button Content="Confirmă înregistrarea" Click="RecordImport" Margin="0,0,8,6"/>
+              <Button Content="Elimină din listă" Click="RemoveDraft" Margin="0,0,8,6"/>
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="0,1,0,0" Padding="20,11">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="CancelReadButton" Content="Oprește citirea" Click="CancelRead" Visibility="Collapsed" Margin="0,0,8,0"/>
+          <StackPanel x:Name="DocumentActions" Orientation="Horizontal" Visibility="Collapsed">
+            <Button x:Name="BatchButton" Content="Pregătește un lot" Click="PrepareBatch" Visibility="Collapsed" Margin="0,0,8,0"/>
+            <Button x:Name="PrepareButton" Content="Pregătește pentru Grafix" Style="{StaticResource PrimaryButton}" Click="PrepareDocument"/>
+          </StackPanel>
+          <Button x:Name="ExistingDocumentsButton" Content="Deschide documentele existente" Click="OpenExistingDocuments" Visibility="Collapsed" Margin="0,0,8,0"/>
+          <Button x:Name="ContinueButton" Content="Continuă la documente" Style="{StaticResource PrimaryButton}" Click="ContinueToDocuments"/>
+        </StackPanel>
+        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>
