@@ -1,0 +1,30 @@
+name: Windows QA
+
+on:
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-qa.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build WPF application
+        run: dotnet build windows/src/GrafixHelper.csproj -c Release --configfile windows/NuGet.Config
+      - name: Restore synthetic tests
+        run: dotnet restore windows/tests/Checks.csproj --configfile windows/NuGet.Config
+      - name: Run synthetic tests
+        run: dotnet run --project windows/tests/Checks.csproj -c Release --no-restore
