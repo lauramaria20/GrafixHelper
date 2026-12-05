@@ -152,15 +152,19 @@ internal static class OpenAiReader
         DateTime.TryParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.None, out var date) ? date : null;
 
-    public static async Task<IReadOnlyList<ReadDraft>> ReadAsync(byte[] bytes, string extension, string key, string model,
-        EntryRoute destination, CancellationToken ct)
+    public static Task<IReadOnlyList<ReadDraft>> ReadAsync(byte[] bytes, string extension, string key, string model,
+        EntryRoute destination, CancellationToken ct) =>
+        ReadAsync(Client, bytes, extension, key, model, destination, ct);
+
+    internal static async Task<IReadOnlyList<ReadDraft>> ReadAsync(HttpClient client, byte[] bytes, string extension,
+        string key, string model, EntryRoute destination, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/responses")
         {
             Content = new StringContent(RequestBody(bytes, extension, model, destination), Encoding.UTF8, "application/json")
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-        using var response = await Client.SendAsync(request, ct);
+        using var response = await client.SendAsync(request, ct);
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             throw new InvalidDataException("Tokenul nu are acces la model. Verificați Setări.");
         if (response.StatusCode == HttpStatusCode.TooManyRequests)

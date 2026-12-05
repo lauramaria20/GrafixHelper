@@ -161,7 +161,7 @@ public sealed class Workspace
     public static bool CanReadWithAi(Document doc)
     {
         var route = Routes.Find(doc.Route);
-        return !doc.Confirmed && doc.SourceCount == 1 && IsAiFile(doc.Extension) &&
+        return !doc.Read && !doc.Confirmed && doc.ExportPath == null && doc.SourceCount == 1 && IsAiFile(doc.Extension) &&
             !route.NativeSource && (route.Invoice || route.Extract.Length > 0);
     }
 
@@ -266,7 +266,7 @@ public sealed class Workspace
 
     public Document ApplyAi(Document source, IReadOnlyList<ReadDraft> readings, byte[] bytes)
     {
-        if (source.Confirmed || source.SourceCount > 1 || readings.Count == 0)
+        if (!CanReadWithAi(source) || readings.Count == 0)
             throw new InvalidDataException("Citirea nu poate înlocui acest document.");
         if (InvoiceReader.Hash(bytes) != source.Hash) throw new InvalidDataException("Originalul s-a schimbat.");
         var index = Documents.IndexOf(source);

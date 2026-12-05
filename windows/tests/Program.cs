@@ -169,6 +169,7 @@ var guidedResponse = JsonSerializer.Serialize(new
 });
 var guidedDraft = OpenAiReader.ReadResponse(guidedResponse, invoice: false).Single();
 Check(guidedDraft.Invoice is null && guidedDraft.Fields.Single().Value == "160", "non-invoice AI draft retains extracted field and source");
+AiTransportChecks.Run(guidedResponse).GetAwaiter().GetResult();
 using var sheetRequest = JsonDocument.Parse(OpenAiReader.RequestBody("name,hours"u8.ToArray(), ".csv", "test",
     Routes.Find("Salix · Pontaj")));
 Check(sheetRequest.RootElement.GetProperty("input")[0].GetProperty("content")[1].GetProperty("filename").GetString() == "document.csv" &&
@@ -187,6 +188,31 @@ var photoDoc = work.Add("raport.pdf", pdf).Single();
 work.ApplyAi(photoDoc, parsed, pdf);
 Check(work.Documents.Count(d => d.Name == "raport.pdf") == 2 &&
     work.Documents.Single(d => d.Name == "raport.pdf" && d.SourceIndex == 2).SourceLocation == "3", "PDF AI drafts have separate page locators");
+var aiRetry = new Workspace(Path.Combine(folder, "ai-retry")) { Settings = work.Settings };
+var aiRoute = Routes.Find("Salix · Pontaj");
+var successfulBytes = "%PDF-synthetic first source"u8.ToArray();
+var pendingBytes = "angajat,ore"u8.ToArray();
+var successfulSource = aiRetry.Add("primul.pdf", successfulBytes, aiRoute).Single();
+var pendingSource = aiRetry.Add("al-doilea.csv", pendingBytes, aiRoute).Single();
+var successfulDraft = aiRetry.ApplyAi(successfulSource, [guidedDraft], successfulBytes);
+successfulDraft.Fields[0] = new EntryField { Name = "Ore lucrate", Value = "164" };
+aiRetry.Save();
+Check(Rejects(() => aiRetry.ApplyAi(pendingSource, [], pendingBytes)), "failed AI extraction leaves its original pending");
+var reopenedAi = new Workspace(aiRetry.Folder);
+var retainedDraft = reopenedAi.Documents.Single(d => d.Id == successfulDraft.Id);
+var retryDraft = reopenedAi.Documents.Single(d => d.Id == pendingSource.Id);
+Check(!Workspace.CanReadWithAi(retainedDraft) && Workspace.CanReadWithAi(retryDraft) &&
+    Rejects(() => reopenedAi.ApplyAi(retainedDraft, [guidedDraft], successfulBytes)) &&
+    retainedDraft.Fields.Single().Value == "164",
+    "AI retry preserves prior successful edits and leaves unread sources eligible after restart");
+Check(reopenedAi.ApplyAi(retryDraft, [guidedDraft], pendingBytes).Read, "an unread source can be retried after a partial failure");
+var preparedBytes = "%PDF-manual preparation"u8.ToArray();
+var preparedAi = reopenedAi.Add("pregatit.pdf", preparedBytes, aiRoute).Single();
+foreach (var field in aiRoute.Required)
+    preparedAi.Fields.Add(new EntryField { Name = field, Value = "Valoare demonstrativă" });
+var preparedAiPath = reopenedAi.Prepare(preparedAi);
+Check(!Workspace.CanReadWithAi(preparedAi) && Rejects(() => reopenedAi.ApplyAi(preparedAi, [guidedDraft], preparedBytes)) &&
+    Workspace.IsCurrent(preparedAi) && Directory.Exists(preparedAiPath), "AI cannot replace a manually prepared draft");
 var manual = work.Add("scan.png", "synthetic"u8.ToArray()).Single();
 var split = work.Split(manual);
 Check(split.SourceCount == 2 && split.Invoice.Lines.Count == 0 && manual.SourceCount == 2,
