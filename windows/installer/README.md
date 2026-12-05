@@ -21,3 +21,9 @@ Pictograma originală apare în aplicație și în scurtături. Fișierele de lu
 Rulați `.\Test-InstallerLocally.ps1 -Compiler C:\Tools\NSIS\makensis.exe` de pe PC-ul de test. Scriptul compilează două pachete QA cu versiuni diferite din aceeași sursă și verifică instalarea x86, upgrade-ul, dezinstalarea și integritatea datelor fictive. Folosește un dosar temporar și o intrare de registru dedicată fiecărei rulări. Rezultatele verifică mecanismul de upgrade pentru aceste pachete QA.
 
 Pentru verificarea Access x86, rulați `..\tests\Test-NativeAccessSmoke.ps1` din Windows PowerShell pe 32 de biți. Testul creează o bază MDB temporară, scrie un rând prin Access și verifică totalul salvat prin DAO.
+
+### Copii pentru testarea front-end-urilor Grafix
+
+Din Windows PowerShell pe 32 de biți, rulați `..\tests\New-NativeAccessFixtures.ps1` cu `-PublisherTemplates`, `-SalixCabinet` și `-ScratchDirectory`. Folosiți fișierele extrase din pachetele editorului, CAB-ul Salix original și un director de test nou. Scriptul verifică amprentele fișierelor sursă, creează firme fictive și rescrie legăturile din copii.
+
+Rulați din nou scriptul cu `-VerifyExisting -ScratchDirectory` pentru auditul înainte și după o sesiune de test. Raportul include destinațiile verificate și amprentele inițiale și curente pentru MDE și MDB. Pregătirea și auditul folosesc DAO. Pentru lansare, folosiți un proces izolat care permite accesul la dosarul de test și blochează accesul la bazele reale, deoarece codul de pornire compilat poate modifica legăturile.
