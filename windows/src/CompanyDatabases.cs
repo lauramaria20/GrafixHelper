@@ -21,7 +21,7 @@ internal static class CompanyDatabases
 {
     public static (CompanyDatabase[] Companies, int Unverified) Discover(string app, string shortcut)
     {
-        var (folders, workgroup) = GrafixShortcuts.Installation(shortcut);
+        var (folders, workgroup) = GrafixShortcuts.Installation(app, shortcut);
         workgroup ??= Workgroup(folders);
         var candidates = folders.SelectMany(folder => new[] { System.IO.Path.Combine(folder, app + "DB"), folder })
             .Distinct(StringComparer.OrdinalIgnoreCase).SelectMany(CompanyFiles).Distinct(StringComparer.OrdinalIgnoreCase);
@@ -36,9 +36,9 @@ internal static class CompanyDatabases
             .ThenBy(company => company.Path, StringComparer.OrdinalIgnoreCase).ToArray(), unverified);
     }
 
-    public static string? DefaultWorkgroup(string shortcut)
+    public static string? DefaultWorkgroup(string app, string shortcut)
     {
-        var installation = GrafixShortcuts.Installation(shortcut);
+        var installation = GrafixShortcuts.Installation(app, shortcut);
         return installation.Workgroup ?? Workgroup(installation.Folders);
     }
 
@@ -68,6 +68,12 @@ internal static class CompanyDatabases
         if (!System.IO.Path.IsPathFullyQualified(path) ||
             !System.IO.Path.GetExtension(path).Equals(".mdb", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
             throw new InvalidDataException("Alegeți fișierul .mdb al firmei din Grafix.");
+        if (workgroup == null)
+        {
+            var profileWorkgroup = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Microsoft", "Access", "System.mdw");
+            if (File.Exists(profileWorkgroup)) workgroup = profileWorkgroup;
+        }
         if (workgroup != null && (!System.IO.Path.IsPathFullyQualified(workgroup) ||
             !System.IO.Path.GetExtension(workgroup).Equals(".mdw", StringComparison.OrdinalIgnoreCase) || !File.Exists(workgroup)))
             throw new InvalidDataException("Fișierul grupului de lucru Grafix nu este disponibil.");
@@ -109,13 +115,15 @@ internal static class CompanyDatabases
             var company = ReadText((object)fields, "Denumire");
             var cui = InvoiceReader.Fiscal(ReadText((object)fields, "CodFiscal"));
             rows.MoveNext();
-            if (!(bool)rows.EOF || company.Length == 0 || cui.Length == 0 || !cui.All(char.IsAsciiDigit) || cui.All(c => c == '0'))
-                throw new InvalidDataException("Baza trebuie să conțină o singură firmă, cu nume și CUI completate în Grafix.");
+            if (!(bool)rows.EOF)
+                throw new InvalidDataException("Baza trebuie să conțină datele unei singure firme.");
+            if (company.Length == 0 || cui.Length == 0 || !cui.All(char.IsAsciiDigit) || cui.All(c => c == '0'))
+                throw new InvalidDataException("Completați denumirea și un CUI valid în datele firmei din Grafix.");
             return new CompanyDatabase(app, path, company, cui, workgroup);
         }
         catch (COMException ex)
         {
-            throw new InvalidDataException("Baza nu poate fi verificată. Verificați accesul la fișier și grupul de lucru din Grafix.", ex);
+            throw new InvalidDataException("Access nu poate citi baza. Verificați accesul la fișier sau alegeți grupul de lucru .mdw folosit în Grafix.", ex);
         }
         finally
         {

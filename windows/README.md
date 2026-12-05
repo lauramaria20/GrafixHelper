@@ -28,7 +28,9 @@ Instalatorul este nesemnat. Windows poate afișa un avertisment despre editor. F
 
 ## Firme și baze de date
 
-După ce conectați scurtăturile, asistentul caută fișierele de firmă `.mdb` în folderul instalării și în subfolderul acestuia numit `GestixDB`, `ContixDB`, `ImobixDB` sau `SalixDB`, după aplicația aleasă. Deschide fișierele în mod de citire și verifică structura aplicației, numele firmei și CUI-ul. Pentru un folder diferit sau o bază din rețea, folosiți **Alege fișier .mdb…** cu aceeași cale pe care o folosiți în Grafix. Dacă instalarea are un grup de lucru separat, selectați același fișier prin **Grup de lucru .mdw…**.
+În **Conectează Grafix**, alegeți executabilul, scurtătura sau fișierul de pornire Access pentru fiecare aplicație. Pentru `MSACCESS.EXE`, asistentul caută scurtătura aplicației alese pe desktop și în meniul Start. În **Alege firma**, lista arată fișierele `.mdb` identificate în instalare și în folderul produsului, de exemplu `GestixDB`. Asistentul citește bazele pentru a verifica structura, numele firmei și CUI-ul.
+
+Pentru o bază aflată în alt folder sau în rețea, folosiți **Alege fișier .mdb…**. Asistentul folosește grupul de lucru al instalării sau fișierul `System.mdw` din profilul Access. Pentru un grup de lucru ales separat în Grafix, selectați-l prin **Grup de lucru .mdw…**, apoi alegeți baza firmei.
 
 Când o firmă are două fișiere cu același CUI, lista le afișează separat, cu căile complete. Calea confirmată se păstrează în fiecare document și se afișează în fișa pregătită. Înainte de a încărca un lot, asistentul recitește baza și verifică CUI-ul. Dacă un XML de achiziție are un alt cumpărător, asistentul refuză fișierul și afișează firma de destinație.
 

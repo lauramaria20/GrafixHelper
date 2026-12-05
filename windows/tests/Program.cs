@@ -11,12 +11,20 @@ if (args is ["--live-ai"])
     return;
 }
 
-if (OperatingSystem.IsWindows() && args is ["--database-probe", var app, var database, var group])
+if (OperatingSystem.IsWindows() && args.Length is 3 or 4 && args[0] == "--database-probe")
 {
-    var company = CompanyDatabases.Read(app, database, group);
-    Check(company == CompanyDatabases.Verify(company), "company metadata can be read twice with read-only DAO");
-    Check(Rejects(() => CompanyDatabases.Verify(company with { Cui = company.Cui + "9" })), "DAO rejects a stale company identity");
-    Console.WriteLine(JsonSerializer.Serialize(company));
+    try
+    {
+        var company = CompanyDatabases.Read(args[1], args[2], args.Length == 4 ? args[3] : null);
+        Check(company == CompanyDatabases.Verify(company), "company metadata can be read twice with read-only DAO");
+        Check(Rejects(() => CompanyDatabases.Verify(company with { Cui = company.Cui + "9" })), "DAO rejects a stale company identity");
+        Console.WriteLine(JsonSerializer.Serialize(company));
+    }
+    catch (InvalidDataException ex)
+    {
+        Console.Error.WriteLine(ex);
+        Environment.ExitCode = 1;
+    }
     return;
 }
 if (OperatingSystem.IsWindows() && args is ["--discovery-probe", var product, var shortcut])
@@ -86,6 +94,20 @@ static void CheckGrafixShortcuts(Workspace work)
             found["Salix"].SequenceEqual([salix]), "Windows discovers product shortcuts and excludes broken, update and ambiguous entries");
         Check(found["Contix"].Length == 2 && found["Contix"].Contains(contix),
             "Access arguments identify Contix and multiple installations remain selectable");
+        Check(GrafixShortcuts.Installation("Contix", access, [start]).Folders.SequenceEqual([install]) &&
+            GrafixShortcuts.Installation("Gestix", access, [start]).Folders.Length == 0,
+            "selecting MSACCESS.EXE finds only shortcuts for the chosen product");
+        Check(GrafixShortcuts.IsAvailable(frontEnd) &&
+            GrafixShortcuts.Installation("Contix", frontEnd).Folders.SequenceEqual([install]),
+            "selecting the Access frontend locates its installation directly");
+        var bin = Directory.CreateDirectory(Path.Combine(install, "bin")).FullName;
+        var launcher = Path.Combine(bin, "Contix.exe");
+        File.WriteAllText(launcher, "synthetic product launcher");
+        Directory.CreateDirectory(Path.Combine(install, "ContixDB"));
+        Check(GrafixShortcuts.Installation("Contix", launcher).Folders.SequenceEqual([bin, install]),
+            "a product executable also locates the database directory beside its bin folder");
+        Check(CompanyDatabases.Discover("Contix", launcher) is { Companies.Length: 0, Unverified: 0 },
+            "an installation without MDB files returns an empty list for manual selection");
 
         work.Settings = work.Settings with { Gestix = gestix, Contix = contix, Imobix = imobix, Salix = salix };
         work.Save();

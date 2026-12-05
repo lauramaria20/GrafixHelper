@@ -132,7 +132,7 @@ sealed class GrafixConnectionsWindow : HelperDialog
     public GrafixConnectionsWindow(Preferences settings) : base("Conectează Grafix", 650)
     {
         Saved = settings;
-        Hint("Alegeți scurtătura pe care o folosiți pentru fiecare aplicație. Dacă apar mai multe scurtături, selectați una din listă.");
+        Hint("Alegeți executabilul, scurtătura sau fișierul de pornire Access pentru fiecare aplicație.");
         foreach (var product in Routes.Applications)
         {
             var field = new ComboBox
@@ -149,8 +149,8 @@ sealed class GrafixConnectionsWindow : HelperDialog
             {
                 var picker = new OpenFileDialog
                 {
-                    Filter = "Scurtături și executabile|*.lnk;*.exe",
-                    Title = $"Alegeți scurtătura {product}", DereferenceLinks = false,
+                    Filter = "Lansatoare Grafix|*.exe;*.lnk;*.mde;*.accde",
+                    Title = $"Alegeți lansatorul {product}", DereferenceLinks = false,
                     InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
                 };
                 if (picker.ShowDialog(this) == true) field.Text = picker.FileName;
@@ -167,7 +167,7 @@ sealed class GrafixConnectionsWindow : HelperDialog
             foreach (var (product, path) in chosen)
             {
                 if (path.Length != 0 && path != settings.GrafixPath(product) && !GrafixShortcuts.IsAvailable(path))
-                    throw new InvalidDataException($"Alegeți o scurtătură sau un executabil existent pentru {product}.");
+                    throw new InvalidDataException($"Alegeți un lansator Grafix existent pentru {product}.");
             }
             Saved = settings with
             {
@@ -247,7 +247,7 @@ sealed class CompanyDatabaseWindow : HelperDialog
             try
             {
                 var chosen = await Task.Run(() => CompanyDatabases.Read(app, picker.FileName,
-                    chosenWorkgroup ?? CompanyDatabases.DefaultWorkgroup(shortcut)));
+                    chosenWorkgroup ?? CompanyDatabases.DefaultWorkgroup(app, shortcut)));
                 if (!IsVisible) return;
                 AddCompany(chosen);
                 RefreshChoices(chosen);

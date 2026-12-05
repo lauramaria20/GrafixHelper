@@ -59,8 +59,10 @@ foreach ($fixture in $fixtures) {
     $report += [pscustomobject]@{ application=$fixture.App; company=$result.Company; cui=$result.Cui; databaseUnchanged=$true }
 }
 $target = Join-Path $root 'MSACCESS.EXE'
+$productLauncher = Join-Path $root 'GrafixLauncher.exe'
 $frontend = Join-Path $root 'Gestix10.mde'
 Set-Content -LiteralPath $target -Value 'Shortcut test marker. Never launched.'
+Set-Content -LiteralPath $productLauncher -Value 'Executable discovery marker. Never launched.'
 Set-Content -LiteralPath $frontend -Value 'Shortcut test marker. Never launched.'
 $linkPath = Join-Path $root 'Gestix.lnk'
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($linkPath)
@@ -75,9 +77,19 @@ if ($found.Count -ne 2 -or @($found | Where-Object { $_.Path -notin $duplicates 
     @($found | Where-Object { $_.Workgroup -ne $workgroup }).Count -gt 0) {
     throw 'Shortcut discovery did not identify the two separate Gestix databases.'
 }
+foreach ($fixture in $fixtures) {
+    $out = & $Probe --discovery-probe $fixture.App $productLauncher
+    if ($LASTEXITCODE -ne 0) { throw "Executable discovery failed for $($fixture.App)." }
+    $foundFromExe = ConvertFrom-Json -InputObject ([string]$out)
+    if ($paths[$fixture.App] -notin $foundFromExe.Path -or
+        @($foundFromExe | Where-Object { $_.Workgroup -ne $workgroup }).Count -gt 0) {
+        throw "Executable discovery missed the company database or its workgroup for $($fixture.App)."
+    }
+}
 [pscustomobject]@{
     identityChecks=$report
     shortcutSearchFound=$found.Count
     sameCuiDifferentFiles=$true
     wrongApplicationExcluded=$true
+    executableDiscoveryVerified=$fixtures.App
 } | ConvertTo-Json -Depth 5
