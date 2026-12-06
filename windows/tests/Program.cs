@@ -53,7 +53,7 @@ static bool Rejects(Action action)
 }
 
 [SupportedOSPlatform("windows")]
-static void CheckGrafixShortcuts(Workspace work)
+static void CheckGrafixShortcuts(Workspace work, bool launchShortcut)
 {
     var shortcuts = Directory.CreateDirectory(Path.Combine(work.Folder, "desktop de test")).FullName;
     var start = Directory.CreateDirectory(Path.Combine(work.Folder, "meniu de test", "Programe locale")).FullName;
@@ -120,6 +120,20 @@ static void CheckGrafixShortcuts(Workspace work)
         var reopened = new Workspace(work.Folder);
         Check(Routes.Applications.All(product => reopened.Settings.GrafixPath(product) == work.Settings.GrafixPath(product)),
             "all Grafix links persist for their respective document route");
+        object storedShortcut = ((dynamic)shell).CreateShortcut(reopened.Settings.GrafixPath("Gestix"));
+        try
+        {
+            string target = ((dynamic)storedShortcut).TargetPath;
+            string arguments = ((dynamic)storedShortcut).Arguments;
+            string workingDirectory = ((dynamic)storedShortcut).WorkingDirectory;
+            Check(string.Equals(target, cmd, StringComparison.OrdinalIgnoreCase) &&
+                arguments == "/d /c launch-check.cmd selected-version" &&
+                string.Equals(Path.TrimEndingDirectorySeparator(workingDirectory), install, StringComparison.OrdinalIgnoreCase),
+                "the selected shortcut preserves its target, arguments and working directory");
+        }
+        finally { Marshal.ReleaseComObject(storedShortcut); }
+        if (!launchShortcut) return;
+
         Workspace.Open(reopened.Settings.GrafixPath("Gestix"));
         var timeout = System.Diagnostics.Stopwatch.StartNew();
         while (!File.Exists(marker) && timeout.Elapsed.TotalSeconds < 10) Thread.Sleep(75);
@@ -154,7 +168,8 @@ using (var zip = new ZipArchive(ambiguous, ZipArchiveMode.Create, true))
     using (var item = zip.CreateEntry("two.xml").Open()) item.Write(secondXml);
 }
 Check(InvoiceReader.ReadMany(ambiguous.ToArray(), ".zip").Count == 2, "ZIP containing multiple invoices is split");
-var folder = args.Length == 1 ? args[0] : Path.Combine(Path.GetTempPath(), "grafix-check-" + Guid.NewGuid().ToString("N"));
+var launchShortcut = args is ["--launch-shortcut"];
+var folder = args.Length == 1 && !launchShortcut ? args[0] : Path.Combine(Path.GetTempPath(), "grafix-check-" + Guid.NewGuid().ToString("N"));
 var work = new Workspace(folder)
 {
     Settings = new Preferences { Company = "Restaurant demonstrativ", CompanyId = "980000016", Warehouse = "Materii prime" }
@@ -295,7 +310,7 @@ foreach (var route in Routes.Applications.SelectMany(Routes.ForApp))
         (route.Invoice || File.ReadAllBytes(Path.Combine(path, "Sursa" + extension)).SequenceEqual(source)) &&
         (route.Required.Length == 0 || sheet.Contains("&lt;test&gt;")), $"handoff to {route.Name}");
 }
-if (OperatingSystem.IsWindows()) CheckGrafixShortcuts(work);
+if (OperatingSystem.IsWindows()) CheckGrafixShortcuts(work, launchShortcut);
 
 var intake = new Workspace(Path.Combine(folder, "destination-first")) { Settings = work.Settings };
 var receiptRoute = Routes.Find(Routes.Receipt);

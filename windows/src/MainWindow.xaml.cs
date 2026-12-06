@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     bool showingDocuments;
 
     bool Busy => adding || reading != null;
-    const string Ready = "Alegeți aplicația, ecranul și firma înainte de a adăuga fișiere.";
+    const string Ready = "Alege programul, operațiunea și firma înainte de a adăuga documente.";
 
     public MainWindow(Workspace workspace) : this(workspace, CompanyDatabases.Verify)
     {
@@ -61,7 +61,7 @@ public partial class MainWindow : Window
             : string.Join(", ", destination.Required.Union(destination.Extract));
         DestinationPath.Text = destination.Screen;
         DestinationInstructions.Text = destination.Instructions;
-        StatusText.Text = intakeDatabase == null ? "Alegeți firma și baza de date." : "Destinația este gata pentru confirmare.";
+        StatusText.Text = intakeDatabase == null ? "Alege firma pentru documentele noi." : "Poți continua la documente.";
         UpdateAvailability();
     }
 
@@ -84,9 +84,7 @@ public partial class MainWindow : Window
     void ShowIntakeView(bool documents)
     {
         showingDocuments = documents;
-        StatusText.Text = documents && intakeDatabase != null
-            ? "Adăugați fișierele pentru destinația aleasă."
-            : Ready;
+        StatusText.Text = documents ? DocumentStatus(current) : Ready;
         UpdateAvailability();
         if (documents && AddButton.IsEnabled) AddButton.Focus();
         if (!documents) DestinationApps.Focus();
@@ -191,6 +189,15 @@ public partial class MainWindow : Window
 
     void Fail(Exception ex) => MessageBox.Show(this, ex.Message, "Asistent Grafix", MessageBoxButton.OK, MessageBoxImage.Warning);
 
+    string DocumentStatus(Document? doc)
+    {
+        if (doc == null) return intakeDatabase != null ? "Adaugă fișierele pentru firma aleasă." : Ready;
+        if (doc.Confirmed) return $"{doc.Status}. Confirmarea este salvată în Istoric.";
+        if (Workspace.IsCurrent(doc))
+            return $"Fișa este pregătită. Urmează pașii din fișă în {Routes.Find(doc.Route).App}, apoi confirmă înregistrarea aici.";
+        return "Compară datele cu originalul, apoi pregătește documentul pentru Grafix.";
+    }
+
     void SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (refreshing) return;
@@ -198,7 +205,9 @@ public partial class MainWindow : Window
         {
             Commit();
             workspace.Save();
-            ShowDocument(Queue.SelectedItem as Document);
+            var selected = Queue.SelectedItem as Document;
+            StatusText.Text = DocumentStatus(selected);
+            ShowDocument(selected);
         }
         catch (Exception ex)
         {
@@ -274,8 +283,8 @@ public partial class MainWindow : Window
         DestinationView.Visibility = showingDocuments ? Visibility.Collapsed : Visibility.Visible;
         ContinueButton.Visibility = DestinationView.Visibility;
         ConfirmedDestination.Text = targetConfirmed
-            ? $"{intake!.App} · {intake.Label} · {intakeDatabase!.Display}"
-            : "Alegeți destinația pentru a adăuga fișiere.";
+            ? $"Documente noi pentru {intakeDatabase!.Display} · {intake!.App} · {intake.Label}"
+            : "Alege o destinație pentru a adăuga documente noi.";
         IntakeCompany.Text = intakeDatabase is { } target ? $"{target.Display} · {Path.GetFileName(target.Path)}" :
             "Selectați firma pentru fișierele noi.";
         IntakeCompany.ToolTip = intakeDatabase?.Path;
@@ -438,7 +447,9 @@ public partial class MainWindow : Window
         if (confirm != MessageBoxResult.Yes) return;
         var path = workspace.Prepare(doc);
         Refresh(doc);
-        StatusText.Text = "Fișa este pregătită. Urmați pașii din fișă pentru înregistrarea în Grafix.";
+        StatusText.Text = DocumentStatus(doc);
+        OpenAppButton.BringIntoView();
+        OpenAppButton.Focus();
         Workspace.Open(path);
     });
 
