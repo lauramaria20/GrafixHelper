@@ -22,3 +22,5 @@ dotnet run --project windows/theme-tests/ThemeChecks.csproj -c Release
 ```
 
 Suita WPF confirmă o firmă fictivă, adaugă două facturi bazate pe [Factura-demo.xml](tests/Factura-demo.xml), verifică editarea și selecția din tastatură, confirmarea și mesajele de stare. Suita de regresie verifică variantele de recepție, loturile, destinațiile și fișierele pregătite pentru cele patru programe, inclusiv citirea AI simulată.
+
+Suita de regresie verifică ținta, argumentele și directorul de lucru ale scurtăturii fără a o lansa. Pentru proba de lansare efectivă, rulați aceeași comandă cu `-- --launch-shortcut` într-o sesiune interactivă. Windows poate cere confirmarea pentru scurtătura sintetică `Gestix 10.lnk`.
