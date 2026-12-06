@@ -54,6 +54,7 @@
             </ListBox.ItemTemplate>
           </ListBox>
           <TextBlock Text="Ce vrei să faci?" Style="{StaticResource Section}"/>
+          <TextBlock x:Name="ImportUnavailable" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Visibility="Collapsed"/>
           <ListBox x:Name="DestinationRoutes" SelectionChanged="DestinationRouteChanged" MaxHeight="158"
                    AutomationProperties.Name="Operațiune Grafix" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                    ItemContainerStyle="{StaticResource LabeledListBoxItem}">
@@ -101,7 +102,7 @@
       <Border x:Name="Empty" Grid.Column="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1" CornerRadius="9">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="26">
           <TextBlock Text="Adaugă primele documente" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
-          <TextBlock Text="Poți și să tragi fișierele în fereastră." TextAlignment="Center" TextWrapping="Wrap"
+          <TextBlock Text="Alege facturi e-Factura XML sau ZIP ori trage fișierele aici." TextAlignment="Center" TextWrapping="Wrap"
                      Foreground="{DynamicResource Muted}" Margin="0,8,0,20"/>
           <Button Content="Adaugă documente" Click="PickFiles" HorizontalAlignment="Center"
                   IsEnabled="{Binding IsEnabled, ElementName=AddButton}"/>
@@ -202,7 +203,7 @@
             <Border Background="{DynamicResource SubtleSurface}" Padding="12" Margin="0,18,0,0" CornerRadius="5">
               <StackPanel>
                 <TextBlock Text="Înregistrare în Grafix" Style="{StaticResource Section}"/>
-                <TextBlock Text="După pregătire, urmează pașii din fișă. Confirmă aici după ce ai înregistrat documentul în Grafix."
+                <TextBlock x:Name="HandoffInstructions"
                            TextWrapping="Wrap" Margin="0,0,0,8"/>
                 <WrapPanel>
                   <Button Content="Deschide dosarul pregătit" Click="OpenPrepared" Margin="0,0,8,6"/>
@@ -226,7 +227,7 @@
           <Button x:Name="CancelReadButton" Content="Oprește citirea" Click="CancelRead" Visibility="Collapsed" Margin="0,0,8,0"/>
           <StackPanel x:Name="DocumentActions" Orientation="Horizontal" Visibility="Collapsed">
             <Button x:Name="BatchButton" Content="Pregătește un lot" Click="PrepareBatch" Visibility="Collapsed" Margin="0,0,8,0"/>
-            <Button x:Name="PrepareButton" Content="Pregătește pentru Grafix" Style="{StaticResource PrimaryButton}"
+            <Button x:Name="PrepareButton" Content="Pregătește XML pentru Gestix" Style="{StaticResource PrimaryButton}"
                     Click="PrepareDocument" Visibility="{Binding Visibility, ElementName=Detail}"/>
           </StackPanel>
           <Button x:Name="ExistingDocumentsButton" Content="Deschide documentele existente" Click="OpenExistingDocuments" Visibility="Collapsed" Margin="0,0,8,0"/>

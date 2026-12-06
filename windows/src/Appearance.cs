@@ -29,6 +29,7 @@ internal static class Appearance
             _ => "#08634F"
         };
         Set("Accent", accent);
+        Set("FocusOutline", dark ? "#9DDCC9" : "#235F53");
         Set(SystemColors.HighlightBrushKey, accent);
         Set(SystemColors.InactiveSelectionHighlightBrushKey, dark ? "#485B60" : "#DFE9E7");
         Set(SystemColors.InactiveSelectionHighlightTextBrushKey, dark ? "#FFFFFF" : "#173439");

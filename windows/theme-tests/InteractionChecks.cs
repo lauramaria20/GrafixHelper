@@ -85,7 +85,7 @@ internal static class InteractionChecks
             Require(!destinationHelp.IsExpanded && !destinationPath.IsVisible, "Technical instructions start expanded.");
             ((IExpandCollapseProvider)new ExpanderAutomationPeer(destinationHelp).GetPattern(PatternInterface.ExpandCollapse)).Expand();
             FlushLayout(window);
-            Require(destinationHelp.IsExpanded && destinationPath.IsVisible && destinationPath.Text == Routes.Find(Routes.Purchase).Screen,
+            Require(destinationHelp.IsExpanded && destinationPath.IsVisible && destinationPath.Text == Routes.EInvoiceImport,
                 "Expanding the help did not show the selected route's Grafix screen.");
 
             WithDialog(window, companyButton, dialog =>
@@ -154,6 +154,8 @@ internal static class InteractionChecks
         Require(grid.Items.Count == 1 && ReferenceEquals(grid.Items[0], row) &&
             new Workspace(workspace.Folder).Documents.Single(item => item.Id == second.Id).Invoice.Lines.Single().Name == editedName,
             "The selected invoice's edit was not saved when switching documents.");
+        row.Name = first.Invoice.Lines.Single().Name;
+        workspace.Save();
     }
 
     private static void CheckLayout(MainWindow window, DataGrid grid, Button add, Action<Preferences> applyTheme)
@@ -193,7 +195,7 @@ internal static class InteractionChecks
     private static void CheckConfirmation(MainWindow window, Document selected, Workspace workspace)
     {
         // Prepare the fixture locally without opening its export folder in the Explorer.
-        workspace.Prepare(selected);
+        workspace.Prepare(selected, requireNativeImport: true);
         var button = Visuals<Button>(window).Single(item => Equals(item.Content, "Confirmă înregistrarea"));
         WithDialog(window, button, dialog =>
         {
@@ -216,11 +218,11 @@ internal static class InteractionChecks
         var status = Named<TextBlock>(window, "StatusText");
         queue.SelectedItem = first;
         Require(status.Text.Contains("originalul", StringComparison.Ordinal), "The unprepared invoice did not show review guidance.");
-        workspace.Prepare(first);
+        workspace.Prepare(first, requireNativeImport: true);
         queue.SelectedItem = second;
         Require(status.Text.Contains("Confirmat în Gestix", StringComparison.Ordinal), "The confirmed invoice did not show its own status.");
         queue.SelectedItem = first;
-        Require(status.Text.Contains("Fișa este pregătită", StringComparison.Ordinal) &&
+        Require(status.Text.Contains("XML-ul este pregătit", StringComparison.Ordinal) &&
             status.Text.Contains("Gestix", StringComparison.Ordinal), "The prepared invoice did not show the correct handoff guidance.");
     }
 

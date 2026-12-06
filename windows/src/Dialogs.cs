@@ -68,31 +68,41 @@ sealed class SettingsWindow : HelperDialog
     public Preferences Saved { get; private set; }
     public string? CredentialAction { get; private set; }
 
-    public SettingsWindow(Preferences settings) : base("Setări", 570)
+    public SettingsWindow(Preferences settings) : base("Setări", 610)
     {
         Saved = settings;
-        var tabs = new TabControl();
-        Fields.Children.Add(tabs);
-        var appearance = new StackPanel { Margin = new Thickness(12) };
-        var ai = new StackPanel { Margin = new Thickness(12) };
-        tabs.Items.Add(new TabItem { Header = "Aspect", Content = appearance });
-        tabs.Items.Add(new TabItem { Header = "Citire cu AI", Content = ai });
-        var theme = AddChoice(appearance, "Temă", Appearance.Themes, settings.Theme);
-        var accent = AddChoice(appearance, "Culoare de accent", Appearance.Accents, settings.Accent);
-        var model = new TextBox { Text = settings.Model };
+        Fields.Children.Add(new TextBlock
+        {
+            Text = "Setări", FontSize = 26, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 16)
+        });
+        var appearance = AddSettingsSection("Aspect");
+        var appearanceOptions = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2 };
+        appearance.Children.Add(appearanceOptions);
+        var themePanel = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+        var accentPanel = new StackPanel();
+        appearanceOptions.Children.Add(themePanel);
+        appearanceOptions.Children.Add(accentPanel);
+        var theme = AddChoice(themePanel, "Temă", Appearance.Themes, settings.Theme);
+        var accent = AddChoice(accentPanel, "Culoare de accent", Appearance.Accents, settings.Accent);
+        var ai = AddSettingsSection("Citire cu AI");
+        var model = new TextBox { Text = settings.Model, Margin = new Thickness(0, 4, 0, 12) };
         var modelLabel = new Label { Content = "Model OpenAI", Target = model };
         AutomationProperties.SetLabeledBy(model, modelLabel);
+        AutomationProperties.SetName(model, "Model OpenAI");
         ai.Children.Add(modelLabel);
         ai.Children.Add(model);
-        var token = new PasswordBox { Padding = new Thickness(7), Margin = new Thickness(0, 4, 0, 9) };
+        var token = new PasswordBox { Margin = new Thickness(0, 4, 0, 6) };
         var tokenLabel = new Label { Content = "Cheie OpenAI", Target = token };
         AutomationProperties.SetLabeledBy(token, tokenLabel);
+        AutomationProperties.SetName(token, "Cheie OpenAI");
         ai.Children.Add(tokenLabel);
         ai.Children.Add(token);
-        var remove = new CheckBox { Content = "Șterge cheia salvată", Margin = new Thickness(0, 0, 0, 9) };
+        var keyHint = new TextBlock { TextWrapping = TextWrapping.Wrap,
+            Text = "Lasă câmpul gol dacă vrei să păstrezi cheia salvată." };
+        keyHint.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        ai.Children.Add(keyHint);
+        var remove = new CheckBox { Content = "Șterge cheia salvată", Margin = new Thickness(0, 10, 0, 0) };
         ai.Children.Add(remove);
-        ai.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap,
-            Text = "Lasă câmpul gol dacă vrei să păstrezi cheia salvată." });
         Buttons("Salvează", () =>
         {
             if (remove.IsChecked == true && token.Password.Length > 0)
@@ -114,6 +124,23 @@ sealed class SettingsWindow : HelperDialog
             };
             token.Clear();
         });
+    }
+
+    StackPanel AddSettingsSection(string title)
+    {
+        var content = new StackPanel();
+        var heading = new TextBlock { Text = title };
+        heading.SetResourceReference(StyleProperty, "Section");
+        content.Children.Add(heading);
+        var card = new Border
+        {
+            Child = content, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1),
+            Padding = new Thickness(16), Margin = new Thickness(0, 0, 0, 10)
+        };
+        card.SetResourceReference(Border.BackgroundProperty, "Surface");
+        card.SetResourceReference(Border.BorderBrushProperty, "Outline");
+        Fields.Children.Add(card);
+        return content;
     }
 
     static ComboBox AddChoice(Panel panel, string label, string[] options, string value)

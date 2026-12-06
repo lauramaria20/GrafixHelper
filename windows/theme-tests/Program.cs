@@ -59,8 +59,41 @@ internal static class Program
             window.Close();
         }
         VerifyRouteAccessibility();
+        VerifySettings(apply);
         VerifyHistory(apply);
         InteractionChecks.Run(preferences => apply.Invoke(null, new object[] { preferences }));
+    }
+
+    private static void VerifySettings(MethodInfo apply)
+    {
+        var type = typeof(App).Assembly.GetType("GrafixHelper.SettingsWindow", throwOnError: true)!;
+        var window = (Window)Activator.CreateInstance(type, new Preferences())!;
+        window.Left = -10000;
+        window.Top = -10000;
+        window.ShowActivated = false;
+        window.ShowInTaskbar = false;
+        window.Show();
+        try
+        {
+            foreach (string theme in new[] { "Deschisă", "Întunecată" })
+            {
+                apply.Invoke(null, new object[] { new Preferences { Theme = theme } });
+                Layout(window);
+                var model = Descendant<TextBox>(window, field => field.IsVisible);
+                var key = Descendant<PasswordBox>(window, _ => true);
+                var remove = Descendant<CheckBox>(window, _ => true);
+                var aiCard = Descendant<Border>(window, item => item.Child is StackPanel items &&
+                    items.Children.OfType<TextBlock>().Any(text => text.Text == "Citire cu AI"));
+                Contrast(model.Foreground, model.Background, $"{theme}: settings model");
+                Contrast(key.Foreground, key.Background, $"{theme}: settings OpenAI key");
+                Contrast(remove.Foreground, aiCard.Background, $"{theme}: settings checkbox label");
+                Equal("Model OpenAI", new TextBoxAutomationPeer(model).GetName(), "settings model label");
+                Equal("Cheie OpenAI", new PasswordBoxAutomationPeer(key).GetName(), "settings key label");
+                Equal(true, key.IsVisible, "settings fields visible without a tab change");
+            }
+            Console.WriteLine("Passed settings contrast and accessibility in both themes.");
+        }
+        finally { window.Close(); }
     }
 
     private static void VerifyHistory(MethodInfo apply)
@@ -124,8 +157,8 @@ internal static class Program
             {
                 applications.SelectedItem = product;
                 Layout(window);
-                var names = new ListBoxAutomationPeer(routes).GetChildren().Select(peer => peer.GetName()).ToArray();
-                var expected = Routes.IntakeFor(product).Select(route => route.Label);
+                var names = new ListBoxAutomationPeer(routes).GetChildren()?.Select(peer => peer.GetName()).ToArray() ?? [];
+                var expected = Routes.ImportFor(product).Select(route => route.Label);
                 if (!names.SequenceEqual(expected))
                     throw new InvalidOperationException($"{product} exposes incorrect route names: {string.Join(" | ", names)}");
             }
