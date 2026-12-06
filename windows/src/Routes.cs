@@ -101,6 +101,10 @@ public static class Routes
 
     public static IEnumerable<EntryRoute> IntakeFor(string app) => ForApp(app).Where(route => route.Name != Contix);
 
+    public static IEnumerable<EntryRoute> ImportFor(string app) => ForApp(app).Where(route => CanImport(route.Name));
+
+    public static bool CanImport(string route) => route == Purchase;
+
     public static EntryRoute Find(string route) => Catalog.FirstOrDefault(entry => entry.Name == route) ?? Catalog[0];
 
     public static bool CanProjectInvoice(string route) => route is Payment or Journal;

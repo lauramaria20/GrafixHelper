@@ -198,6 +198,24 @@ var reopened = new Workspace(folder);
 Check(reopened.Documents.Count == 1 && reopened.Documents[0].Invoice.Lines[0].Received == 2m &&
     Workspace.IsCurrent(reopened.Documents[0]), "workspace survives reopening");
 
+var nativeWork = new Workspace(Path.Combine(folder, "native-only"));
+var purchase = Routes.Find(Routes.Purchase);
+var nativeCompany = new CompanyDatabase("Gestix", Path.Combine(folder, "native.mdb"), "Restaurant demonstrativ", "980000016", null);
+Check(Rejects(() => nativeWork.Add("factura.pdf", "%PDF"u8.ToArray(), purchase, nativeCompany, requireNativeImport: true)) &&
+    Rejects(() => nativeWork.Add("invalid.xml", "<other/>"u8.ToArray(), purchase, nativeCompany, requireNativeImport: true)) &&
+    Rejects(() => nativeWork.Add("old.xml", xml, Routes.Find(Routes.Receipt), nativeCompany, requireNativeImport: true)) &&
+    nativeWork.Documents.Count == 0, "native-only intake rejects scans, invalid XML and legacy routes without creating drafts");
+var nativeBatch = nativeWork.Add("facturi.zip", ambiguous.ToArray(), purchase, nativeCompany, requireNativeImport: true);
+Check(nativeBatch.Count == 2, "native-only intake stages both XML invoices from a ZIP");
+var nativePath = nativeWork.Prepare(nativeBatch[1], requireNativeImport: true);
+Check(Directory.GetFiles(nativePath).Select(Path.GetFileName).SequenceEqual(["Factura-import-Gestix.xml"]) &&
+    File.ReadAllBytes(Path.Combine(nativePath, "Factura-import-Gestix.xml")).SequenceEqual(secondXml),
+    "native-only preparation writes the selected original XML without a manual worksheet");
+nativeBatch[0].Invoice.Lines[0].Name = "Changed line";
+Check(Rejects(() => nativeWork.Prepare(nativeBatch[0], requireNativeImport: true)) && nativeBatch[0].ExportPath == null &&
+    Directory.GetDirectories(Path.Combine(nativeWork.Folder, "pregatite")).Length == 1,
+    "editing a native-only invoice fails preparation without creating an export folder");
+
 var freshPreferences = new Preferences();
 using var request = JsonDocument.Parse(OpenAiReader.RequestBody("sample"u8.ToArray(), ".pdf", freshPreferences.Model));
 Check(request.RootElement.GetProperty("model").GetString() == "gpt-6.1-terra",

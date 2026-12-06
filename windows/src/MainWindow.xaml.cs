@@ -47,8 +47,18 @@ public partial class MainWindow : Window
     {
         if (DestinationApps.SelectedItem is not string app) return;
         intakeDatabase = null;
-        DestinationRoutes.ItemsSource = Routes.IntakeFor(app).ToArray();
-        DestinationRoutes.SelectedIndex = 0;
+        var imports = Routes.ImportFor(app).ToArray();
+        DestinationRoutes.ItemsSource = imports;
+        DestinationRoutes.Visibility = imports.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ImportUnavailable.Text = $"Importul din Asistent pentru {app} este încă în verificare.";
+        ImportUnavailable.Visibility = imports.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        DestinationRoutes.SelectedIndex = imports.Length == 0 ? -1 : 0;
+        if (imports.Length == 0)
+        {
+            intake = null;
+            StatusText.Text = "Alege un program cu import disponibil.";
+            UpdateAvailability();
+        }
     }
 
     void DestinationRouteChanged(object sender, SelectionChangedEventArgs e)
@@ -59,8 +69,8 @@ public partial class MainWindow : Window
             ? "Furnizor, CUI furnizor, număr și dată factură, scadență, bază, TVA, total, monedă și poziții (articol, UM, cantitate, preț și TVA)." +
                 (destination.Name == Routes.Receipt ? " Pentru NIR se completează și gestiunea, data recepției și cantitatea primită." : "")
             : string.Join(", ", destination.Required.Union(destination.Extract));
-        DestinationPath.Text = destination.Screen;
-        DestinationInstructions.Text = destination.Instructions;
+        DestinationPath.Text = Routes.EInvoiceImport;
+        DestinationInstructions.Text = "Selectează XML-ul pregătit în Asistent și verifică factura înainte de salvare.";
         StatusText.Text = intakeDatabase == null ? "Alege firma pentru documentele noi." : "Poți continua la documente.";
         UpdateAvailability();
     }
@@ -110,7 +120,7 @@ public partial class MainWindow : Window
             choosingRoute = true;
             var destination = Routes.Find(doc.Route);
             TargetApp.SelectedItem = destination.App;
-            Route.ItemsSource = Routes.ForApp(destination.App);
+            Route.ItemsSource = new[] { destination };
             Route.SelectedItem = destination;
             choosingRoute = false;
         }
@@ -118,12 +128,11 @@ public partial class MainWindow : Window
         Detail.Visibility = doc == null ? Visibility.Collapsed : Visibility.Visible;
         var locked = doc?.Confirmed == true;
         Company.IsReadOnly = CompanyCui.IsReadOnly = doc?.TargetDatabase != null;
-        TargetApp.IsEnabled = doc?.TargetDatabase == null;
+        TargetApp.IsEnabled = Route.IsEnabled = false;
         DocumentDatabase.Text = doc?.TargetDatabase is { } target ? $"Baza de date · {target.Path}" : "";
-        Editor.IsEnabled = !locked;
-        PrepareButton.IsEnabled = doc != null && !locked;
-        SplitButton.Visibility = doc != null && Workspace.IsAiFile(doc.Extension) && !locked
-            ? Visibility.Visible : Visibility.Collapsed;
+        Editor.IsEnabled = !locked && doc != null && Routes.CanImport(doc.Route);
+        PrepareButton.IsEnabled = doc != null && !locked && Routes.CanImport(doc.Route);
+        SplitButton.Visibility = Visibility.Collapsed;
         ApplyRoute();
         Photo.Source = null;
         Preview.Visibility = Visibility.Collapsed;
@@ -177,8 +186,11 @@ public partial class MainWindow : Window
         WarehouseFields.Visibility = route.App == "Gestix" && route.Invoice ? Visibility.Visible : Visibility.Collapsed;
         ReceiptFields.Visibility = doc.Route == Routes.Receipt ? Visibility.Visible : Visibility.Collapsed;
         SourceFields.Visibility = doc.SourceCount > 1 || Workspace.IsAiFile(doc.Extension) ? Visibility.Visible : Visibility.Collapsed;
-        RouteHelp.Text = route.Help;
-        ReadButton.Visibility = Workspace.CanReadWithAi(doc) ? Visibility.Visible : Visibility.Collapsed;
+        RouteHelp.Text = Routes.CanImport(doc.Route) ? Routes.EInvoiceImport : route.Screen;
+        HandoffInstructions.Text = Routes.CanImport(doc.Route)
+            ? "Deschide dosarul pregătit și importă XML-ul în Gestix. Confirmă aici după ce ai salvat factura în Gestix."
+            : "Poți consulta dosarul pregătit anterior și confirmările din Istoric.";
+        ReadButton.Visibility = Visibility.Collapsed;
         if (!route.Invoice)
         {
             foreach (var name in route.Required)
@@ -194,7 +206,9 @@ public partial class MainWindow : Window
         if (doc == null) return intakeDatabase != null ? "Adaugă fișierele pentru firma aleasă." : Ready;
         if (doc.Confirmed) return $"{doc.Status}. Confirmarea este salvată în Istoric.";
         if (Workspace.IsCurrent(doc))
-            return $"Fișa este pregătită. Urmează pașii din fișă în {Routes.Find(doc.Route).App}, apoi confirmă înregistrarea aici.";
+            return Routes.CanImport(doc.Route) ? "XML-ul este pregătit. Importă factura în Gestix și confirmă înregistrarea aici." :
+                "Acest dosar a fost pregătit într-o versiune anterioară.";
+        if (!Routes.CanImport(doc.Route)) return "Dosar anterior. Importul pentru această operațiune este încă în verificare.";
         return "Compară datele cu originalul, apoi pregătește documentul pentru Grafix.";
     }
 
@@ -251,7 +265,7 @@ public partial class MainWindow : Window
         var picker = new OpenFileDialog
         {
             Multiselect = true, Title = $"Alegeți fișierele · {destination.Label}",
-            Filter = "Documente Grafix, facturi și poze|*.xml;*.zip;*.pdf;*.jpg;*.jpeg;*.png;*.webp;*.csv;*.txt;*.xls;*.xlsx;*.mdb;*.accdb;*.dbf;*.tif;*.tiff"
+            Filter = "Facturi e-Factura XML sau ZIP|*.xml;*.zip"
         };
         if (picker.ShowDialog(this) == true) Add(picker.FileNames, destination, target);
     }
@@ -292,7 +306,8 @@ public partial class MainWindow : Window
         DestinationRoutes.IsEnabled = !Busy;
         Queue.IsEnabled = !Busy;
         Detail.IsEnabled = !Busy;
-        PrepareButton.IsEnabled = !Busy && current is { Confirmed: false };
+        PrepareButton.IsEnabled = !Busy && current is { Confirmed: false } doc && Routes.CanImport(doc.Route);
+        DestinationHelp.Visibility = intake != null ? Visibility.Visible : Visibility.Collapsed;
         BatchButton.IsEnabled = !Busy;
         CancelReadButton.Visibility = reading != null ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -322,7 +337,7 @@ public partial class MainWindow : Window
                 try
                 {
                     var bytes = await Task.Run(() => InvoiceReader.ReadFile(path));
-                    added.AddRange(workspace.Add(path, bytes, destination, target, session));
+                    added.AddRange(workspace.Add(path, bytes, destination, target, session, requireNativeImport: true));
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException or OverflowException)
                 {
@@ -445,7 +460,7 @@ public partial class MainWindow : Window
             dbHint + "Verificați originalul și valorile corectate înainte de confirmare.",
             "Pregătește pentru Grafix", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (confirm != MessageBoxResult.Yes) return;
-        var path = workspace.Prepare(doc);
+        var path = workspace.Prepare(doc, requireNativeImport: true);
         Refresh(doc);
         StatusText.Text = DocumentStatus(doc);
         OpenAppButton.BringIntoView();
@@ -466,7 +481,7 @@ public partial class MainWindow : Window
         try
         {
             Commit();
-            var eligible = workspace.Documents.Where(doc => !doc.Confirmed && !Workspace.IsCurrent(doc) &&
+            var eligible = workspace.Documents.Where(doc => Routes.CanImport(doc.Route) && !doc.Confirmed && !Workspace.IsCurrent(doc) &&
                 !InvoiceReader.Validate(doc, workspace.Documents).Any()).ToArray();
             if (eligible.Length == 0) throw new InvalidDataException("Verificați datele documentelor înainte de a pregăti lotul.");
             var choice = new BatchWindow(eligible) { Owner = this };
@@ -477,7 +492,7 @@ public partial class MainWindow : Window
             {
                 foreach (var doc in choice.Documents)
                 {
-                    workspace.Prepare(doc);
+                    workspace.Prepare(doc, requireNativeImport: true);
                     completed++;
                 }
             }

@@ -183,9 +183,11 @@ public sealed class Workspace
     }
 
     public IReadOnlyList<Document> Add(string path, byte[] bytes, EntryRoute? destination = null, CompanyDatabase? target = null,
-        Guid? sessionId = null)
+        Guid? sessionId = null, bool requireNativeImport = false)
     {
         var extension = Path.GetExtension(path).ToLowerInvariant();
+        if (requireNativeImport && (destination == null || !Routes.CanImport(destination.Name) || extension is not (".xml" or ".zip")))
+            throw new InvalidDataException("Importul de facturi Gestix cere un XML e-Factura sau o arhivă ZIP cu facturi XML.");
         if (sessionId != null && !Sessions.Any(session => session.Id == sessionId && session.RevertedAt == null))
             throw new InvalidDataException("Sesiunea de încărcare nu este activă.");
         if (target != null && target.App != destination?.App)
@@ -230,7 +232,7 @@ public sealed class Workspace
                     return item;
                 }).ToArray();
             }
-            catch (InvalidDataException ex)
+            catch (InvalidDataException ex) when (!requireNativeImport)
             {
                 if (destination == null) doc.Route = "Gestix · Alt ecran";
                 doc.Information = $"Sursa a fost păstrată în dosar. {ex.Message}";
@@ -330,19 +332,24 @@ public sealed class Workspace
         return bytes;
     }
 
-    public string Prepare(Document doc)
+    public string Prepare(Document doc, bool requireNativeImport = false)
     {
+        if (requireNativeImport && !Routes.CanImport(doc.Route))
+            throw new InvalidDataException("Acest document nu are un import verificat în Grafix.");
         var errors = InvoiceReader.Validate(doc, Documents).ToArray();
         if (errors.Length != 0) throw new InvalidDataException(string.Join("\n", errors));
         if (doc.Confirmed)
             throw new InvalidDataException("Importul a fost confirmat deja în istoric.");
         var original = VerifiedOriginal(doc);
         var nativeXml = MatchOriginalInvoice(doc, original);
+        if (requireNativeImport && nativeXml == null)
+            throw new InvalidDataException("Factura nu mai corespunde XML-ului original. Pentru import, restabilește valorile din e-Factura.");
         var parent = Path.Combine(Folder, "pregatite");
         Directory.CreateDirectory(parent);
         var path = Path.Combine(parent, $"{DateTime.Now:yyyyMMdd-HHmmss}-{doc.Id:N}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
-        File.WriteAllText(Path.Combine(path, "Verificare.html"), Worksheet(doc, nativeXml != null), Encoding.UTF8);
+        if (!requireNativeImport)
+            File.WriteAllText(Path.Combine(path, "Verificare.html"), Worksheet(doc, nativeXml != null), Encoding.UTF8);
         if (nativeXml != null) File.WriteAllBytes(Path.Combine(path, "Factura-import-Gestix.xml"), nativeXml);
         if (!Routes.Find(doc.Route).Invoice) File.WriteAllBytes(Path.Combine(path, "Sursa" + doc.Extension), original);
         var previousPath = doc.ExportPath;

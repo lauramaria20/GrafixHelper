@@ -5,12 +5,12 @@
 | Ecran | Comenzi | Când sunt disponibile |
 | --- | --- | --- |
 | Destinație | Program, operațiune, Vezi pașii în Grafix, Alege firma, Continuă la documente | Operațiunile depind de program. Continuarea cere o firmă și o bază confirmate. Documentele existente se pot redeschide separat. |
-| Documente | Adaugă documente, tragere de fișiere, listă, Schimbă destinația | Adăugarea cere o destinație confirmată. Lista arată starea fiecărui document. În timpul citirii, se arată progresul și comanda de oprire. |
-| Verificare | Original, datele destinației, câmpuri de factură sau câmpuri ghidate, Citește cu AI | Facturile folosesc tabelul de produse. Recepția din Gestix arată și datele de recepție. Comenzile de citire și separare urmează formatul și starea documentului. |
-| Pregătire și înregistrare | Pregătește pentru Grafix, Pregătește un lot, Deschide dosarul pregătit, Deschide programul, Confirmă înregistrarea | Pregătirea rulează validările existente. Deschiderea dosarului și confirmarea cer o versiune pregătită care corespunde datelor curente. Lansarea folosește programul configurat. |
-| Istoric și setări | Istoric, Conectează Grafix, Setări | Istoricul arată sesiunile și activitatea. Conectarea configurează lansatoarele. Setările acoperă aspectul și citirea cu AI. |
+| Documente | Adaugă documente, tragere de fișiere, listă, Schimbă destinația | Adăugarea de facturi XML și ZIP cere o destinație confirmată. Lista arată starea fiecărei facturi. |
+| Verificare | Original, datele destinației, factură și produse | Datele sunt comparate cu e-Factura. Dosarele anterioare rămân consultabile. |
+| Pregătire și înregistrare | Pregătește XML pentru Gestix, Pregătește un lot, Deschide dosarul pregătit, Deschide Gestix, Confirmă înregistrarea | Pregătirea cere ca datele să corespundă XML-ului. Deschiderea dosarului și confirmarea cer o versiune curentă. |
+| Istoric și setări | Istoric, Conectează Grafix, Setări | Istoricul arată sesiunile și activitatea. Conectarea configurează lansatoarele. Setările includ aspectul și configurația OpenAI păstrată pentru compatibilitate. |
 
-Acești pași se aplică în Gestix, Contix, Imobix și Salix. Factura de intrare și recepția folosesc editorul de factură. Celelalte operațiuni afișează câmpurile traseului ales și instrucțiunile pentru programul respectiv.
+Fluxul activ este importul e-Factura în Gestix. [Matricea de acoperire](input-coverage.md) urmărește funcțiile identificate și probele rămase pentru toate cele patru programe.
 
 ## Verificare în dezvoltare
 
